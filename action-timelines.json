@@ -1,0 +1,844 @@
+{
+ "dash.webp": {
+  "frames_ms": [
+   62.5,
+   62.5,
+   62.5,
+   62.5,
+   62.5,
+   62.5,
+   62.5,
+   62.5,
+   62.5,
+   50.0,
+   50.0,
+   50.0,
+   50.0,
+   50.0,
+   62.5,
+   62.5,
+   62.5,
+   62.5,
+   62.5,
+   62.5,
+   62.5,
+   62.5,
+   58.824,
+   58.824,
+   58.824,
+   58.824,
+   58.824,
+   58.824,
+   58.824,
+   66.667,
+   66.667,
+   66.667,
+   66.667,
+   66.667,
+   66.667
+  ],
+  "segments": {
+   "dash": {
+    "start": 0,
+    "count": 9,
+    "loop": null
+   },
+   "skid": {
+    "start": 9,
+    "count": 5,
+    "loop": null
+   },
+   "sprint": {
+    "start": 14,
+    "count": 8,
+    "loop": 1
+   },
+   "sprint_air": {
+    "start": 22,
+    "count": 7,
+    "loop": 4
+   },
+   "dash_to_idle": {
+    "start": 29,
+    "count": 6,
+    "loop": null
+   }
+  },
+  "canvas": [
+   640,
+   560
+  ]
+ },
+ "double_jump.webp": {
+  "frames_ms": [
+   45.455,
+   45.455,
+   45.455,
+   45.455,
+   45.455,
+   45.455,
+   45.455,
+   45.455,
+   45.455,
+   45.455,
+   45.455,
+   45.455,
+   45.455,
+   45.455,
+   45.455,
+   45.455,
+   45.455,
+   66.667,
+   66.667,
+   66.667,
+   66.667,
+   66.667,
+   66.667,
+   66.667,
+   41.667,
+   41.667,
+   41.667,
+   41.667,
+   41.667,
+   41.667,
+   41.667,
+   41.667,
+   41.667,
+   41.667,
+   41.667,
+   41.667,
+   41.667,
+   41.667
+  ],
+  "segments": {
+   "boost": {
+    "start": 0,
+    "count": 17,
+    "loop": null
+   },
+   "fall": {
+    "start": 17,
+    "count": 7,
+    "loop": 4
+   },
+   "land": {
+    "start": 24,
+    "count": 14,
+    "loop": null
+   }
+  },
+  "canvas": [
+   640,
+   560
+  ]
+ },
+ "crest_hunter_attack_down.webp": {
+  "frames_ms": [
+   23.333,
+   23.333,
+   23.333,
+   40.0,
+   40.0,
+   40.0,
+   40.0,
+   66.667,
+   66.667,
+   66.667,
+   66.667,
+   66.667,
+   66.667,
+   66.667
+  ],
+  "segments": {
+   "antic": {
+    "start": 0,
+    "count": 3,
+    "loop": null
+   },
+   "spike": {
+    "start": 3,
+    "count": 4,
+    "loop": 2
+   },
+   "recovery": {
+    "start": 7,
+    "count": 4,
+    "loop": null
+   },
+   "land": {
+    "start": 11,
+    "count": 3,
+    "loop": null
+   }
+  },
+  "canvas": [
+   640,
+   560
+  ],
+  "steps": [
+   [
+    "antic",
+    0.10000000149011612
+   ],
+   [
+    "spike",
+    "release"
+   ]
+  ],
+  "tail": {
+   "air": "recovery",
+   "ground": "land"
+  },
+  "land_root_ms": 166.6666716337204
+ },
+ "crest_witch_attack_down.webp": {
+  "frames_ms": [
+   33.333,
+   33.333,
+   33.333,
+   40.0,
+   40.0,
+   40.0,
+   40.0,
+   40.0,
+   40.0,
+   40.0,
+   40.0,
+   40.0,
+   40.0,
+   66.667,
+   66.667,
+   66.667
+  ],
+  "segments": {
+   "antic": {
+    "start": 0,
+    "count": 3,
+    "loop": null
+   },
+   "spike": {
+    "start": 3,
+    "count": 6,
+    "loop": null
+   },
+   "recovery": {
+    "start": 9,
+    "count": 4,
+    "loop": null
+   },
+   "land": {
+    "start": 13,
+    "count": 3,
+    "loop": null
+   }
+  },
+  "canvas": [
+   640,
+   560
+  ],
+  "steps": [
+   [
+    "antic",
+    0.1
+   ],
+   [
+    "spike",
+    "release"
+   ]
+  ],
+  "tail": {
+   "air": "recovery",
+   "ground": "land"
+  },
+  "land_root_ms": 166.6666716337204
+ },
+ "crest_architect_attack_down.webp": {
+  "frames_ms": [
+   42.857,
+   42.857,
+   42.857,
+   42.857,
+   42.857,
+   42.857,
+   42.857,
+   42.857,
+   41.667,
+   41.667,
+   35.714,
+   35.714,
+   35.714,
+   40.0,
+   40.0,
+   40.0,
+   40.0,
+   66.667,
+   66.667,
+   66.667
+  ],
+  "segments": {
+   "charge": {
+    "start": 0,
+    "count": 8,
+    "loop": null
+   },
+   "antic": {
+    "start": 8,
+    "count": 2,
+    "loop": null
+   },
+   "spike": {
+    "start": 10,
+    "count": 3,
+    "loop": null
+   },
+   "recovery": {
+    "start": 13,
+    "count": 4,
+    "loop": null
+   },
+   "land": {
+    "start": 17,
+    "count": 3,
+    "loop": null
+   }
+  },
+  "canvas": [
+   640,
+   560
+  ],
+  "steps": [
+   [
+    "charge",
+    0.3429
+   ],
+   [
+    "antic",
+    0.4262
+   ],
+   [
+    "spike",
+    "release"
+   ]
+  ],
+  "tail": {
+   "air": "recovery",
+   "ground": "land"
+  },
+  "land_root_ms": 166.6666716337204
+ },
+ "crest_hunter_attack_dash.webp": {
+  "frames_ms": [
+   41.667,
+   41.667,
+   41.667,
+   41.667,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   50.0,
+   50.0
+  ],
+  "segments": {
+   "antic": {
+    "start": 0,
+    "count": 4,
+    "loop": null
+   },
+   "attack": {
+    "start": 4,
+    "count": 11,
+    "loop": null
+   },
+   "recover": {
+    "start": 15,
+    "count": 2,
+    "loop": null
+   }
+  },
+  "canvas": [
+   640,
+   560
+  ],
+  "steps": [
+   [
+    "antic",
+    0.1667
+   ],
+   [
+    "attack",
+    0.2867
+   ],
+   [
+    "recover",
+    0.3867
+   ]
+  ]
+ },
+ "crest_witch_attack_dash.webp": {
+  "frames_ms": [
+   71.429,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   50.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   50.0
+  ],
+  "segments": {
+   "antic1": {
+    "start": 0,
+    "count": 1,
+    "loop": null
+   },
+   "attack1": {
+    "start": 1,
+    "count": 7,
+    "loop": null
+   },
+   "antic2": {
+    "start": 8,
+    "count": 1,
+    "loop": null
+   },
+   "attack2": {
+    "start": 9,
+    "count": 9,
+    "loop": null
+   },
+   "recover": {
+    "start": 18,
+    "count": 1,
+    "loop": null
+   }
+  },
+  "canvas": [
+   640,
+   560
+  ],
+  "steps": [
+   [
+    "antic1",
+    0.0714
+   ],
+   [
+    "attack1",
+    0.2214
+   ],
+   [
+    "antic2",
+    0.2714
+   ],
+   [
+    "attack2",
+    0.4214
+   ],
+   [
+    "recover",
+    0.4714
+   ]
+  ]
+ },
+ "crest_architect_attack_dash.webp": {
+  "frames_ms": [
+   62.5,
+   62.5,
+   62.5,
+   62.5,
+   62.5,
+   62.5,
+   83.333,
+   66.667,
+   66.667,
+   66.667,
+   50.0,
+   50.0
+  ],
+  "segments": {
+   "charge": {
+    "start": 0,
+    "count": 6,
+    "loop": 5
+   },
+   "antic": {
+    "start": 6,
+    "count": 1,
+    "loop": null
+   },
+   "attack": {
+    "start": 7,
+    "count": 3,
+    "loop": 0
+   },
+   "recover": {
+    "start": 10,
+    "count": 2,
+    "loop": null
+   }
+  },
+  "canvas": [
+   640,
+   560
+  ],
+  "steps": [
+   [
+    "charge",
+    0.375
+   ],
+   [
+    "antic",
+    0.4583
+   ],
+   [
+    "attack",
+    0.6083
+   ],
+   [
+    "recover",
+    0.7083
+   ]
+  ]
+ },
+ "crest_shaman_bind_ground.webp": {
+  "frames_ms": [
+   66.667,
+   66.667,
+   66.667,
+   66.667,
+   66.667,
+   66.667,
+   66.667,
+   66.667,
+   66.667,
+   66.667,
+   66.667,
+   66.667
+  ],
+  "segments": {
+   "charge": {
+    "start": 0,
+    "count": 7,
+    "loop": 3
+   },
+   "burst": {
+    "start": 7,
+    "count": 3,
+    "loop": null
+   },
+   "end": {
+    "start": 10,
+    "count": 2,
+    "loop": null
+   }
+  },
+  "canvas": [
+   640,
+   560
+  ],
+  "steps": [
+   [
+    "charge",
+    1.2
+   ],
+   [
+    "burst",
+    "release"
+   ]
+  ],
+  "tail": {
+   "air": "end",
+   "ground": "end"
+  }
+ },
+ "crest_shaman_bind_air.webp": {
+  "frames_ms": [
+   66.667,
+   66.667,
+   66.667,
+   66.667,
+   66.667,
+   66.667,
+   66.667,
+   66.667,
+   66.667,
+   66.667,
+   66.667,
+   66.667
+  ],
+  "segments": {
+   "charge": {
+    "start": 0,
+    "count": 7,
+    "loop": 4
+   },
+   "burst": {
+    "start": 7,
+    "count": 3,
+    "loop": null
+   },
+   "end": {
+    "start": 10,
+    "count": 2,
+    "loop": null
+   }
+  },
+  "canvas": [
+   640,
+   560
+  ],
+  "steps": [
+   [
+    "charge",
+    1.2
+   ],
+   [
+    "burst",
+    "release"
+   ]
+  ],
+  "tail": {
+   "air": "end",
+   "ground": "end"
+  }
+ },
+ "crest_hunter_attack_charged.webp": {
+  "frames_ms": [
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0
+  ],
+  "segments": {
+   "all": {
+    "start": 0,
+    "count": 27,
+    "loop": null
+   }
+  },
+  "canvas": [
+   640,
+   560
+  ]
+ },
+ "crest_wanderer_attack_charged.webp": {
+  "frames_ms": [
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0
+  ],
+  "segments": {
+   "all": {
+    "start": 0,
+    "count": 34,
+    "loop": null
+   }
+  },
+  "canvas": [
+   672,
+   560
+  ]
+ },
+ "crest_reaper_attack_charged.webp": {
+  "frames_ms": [
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0
+  ],
+  "segments": {
+   "all": {
+    "start": 0,
+    "count": 34,
+    "loop": null
+   }
+  },
+  "canvas": [
+   672,
+   560
+  ]
+ },
+ "crest_witch_attack_charged.webp": {
+  "frames_ms": [
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0
+  ],
+  "segments": {
+   "all": {
+    "start": 0,
+    "count": 20,
+    "loop": null
+   }
+  },
+  "canvas": [
+   672,
+   560
+  ]
+ },
+ "crest_architect_attack_charged.webp": {
+  "frames_ms": [
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0,
+   20.0
+  ],
+  "segments": {
+   "all": {
+    "start": 0,
+    "count": 31,
+    "loop": null
+   }
+  },
+  "canvas": [
+   864,
+   560
+  ]
+ }
+}

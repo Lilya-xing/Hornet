@@ -2,34 +2,36 @@
 
 桌面上的空洞骑士丝之歌 Hornet 宠物，基于 Qt 6 编写。
 
-## 构建（需要你自己的丝之歌）
+## 构建
 
-本仓库**不包含任何游戏素材**：Hornet 的贴图、动画、音效和从游戏读取的数据都归 Team Cherry 所有。构建时脚本会从你本机已安装的《空洞骑士：丝之歌》生成它们。本项目是非官方的粉丝作品，与 Team Cherry 无关。
+本项目是非官方的粉丝作品，与 Team Cherry 无关。仓库中的 Hornet 贴图、动画、音效和从游戏读取的数据都取自《空洞骑士：丝之歌》，版权归 Team Cherry 所有，仅供个人、非商业用途。
 
 1. 安装依赖（macOS，Apple Silicon）：
 
    ```sh
-   brew install qt sdl2 python@3.13
-   python3.13 -m venv .venv
-   .venv/bin/pip install -r requirements.txt
+   brew install qt sdl2
    ```
 
-2. 从游戏生成素材（默认读取 Steam 安装位置；也可以把游戏的 `Data` 目录路径作为参数）：
-
-   ```sh
-   PYTHON=.venv/bin/python sh tools/build_assets.sh
-   # 或：PYTHON=.venv/bin/python sh tools/build_assets.sh "/path/to/Hollow Knight Silksong.app/Contents/Resources/Data"
-   ```
-
-   脚本依次生成音效与动作数据、各纹章动画、钟居、色彩预设、钟声和应用图标，最后检查 `res.qrc` 需要的文件是否全部存在。
-
-3. 编译并运行：
+2. 编译并运行：
 
    ```sh
    qmake6 Hornet.pro
    make -j"$(sysctl -n hw.ncpu)"
    open Hornet.app
    ```
+
+### （可选）从自己的游戏重新生成素材
+
+游戏更新后，可以用本机安装的丝之歌重新生成全部素材（默认读取 Steam 安装位置，也可以把游戏的 `Data` 目录作为参数）：
+
+```sh
+brew install python@3.13
+python3.13 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+PYTHON=.venv/bin/python sh tools/build_assets.sh
+```
+
+脚本依次生成音效与动作数据、各纹章动画、钟居、色彩预设、钟声和应用图标，最后检查 `res.qrc` 需要的文件是否全部存在。
 
 ## 操作
 

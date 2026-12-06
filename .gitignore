@@ -20,25 +20,20 @@ dist/
 *.app/
 *.dSYM/
 
-# Generated from YOUR copy of Hollow Knight: Silksong by tools/build_assets.sh.
-# Game sprites, animations, sounds and extracted data are Team Cherry's and
-# are never committed.
-*.webp
+# Game-derived assets: only what the app bundles (res.qrc) plus the bundle
+# icon are committed, so a checkout builds without the game.  Raw extracts,
+# the game install itself and unused loose sounds stay local.
+# (tools/build_assets.sh regenerates all of them from Silksong.)
 *.gif
-audio/
+audio/*
+!audio/game/
+!audio/bell_deep.wav
 extracted/
 game_data/
-crest-actions.json
 crest-manifest.json
-action-timelines.json
-color-grade.json
-harpoon-timeline.json
 home-scene.json
-jump-timelines.json
 parry-bind.json
 sprite-build.json
-icon.png
-icon.icns
 icon-*.png
 icon.rc
 

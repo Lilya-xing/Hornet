@@ -1,0 +1,16 @@
+{
+  "jump1": {
+    "duration_ms": 1080,
+    "landing_ms": 650,
+    "apex_ms": 430,
+    "boost_ms": 0,
+    "first_apex_ms": 430
+  },
+  "double_jump": {
+    "duration_ms": 1640,
+    "landing_ms": 1210,
+    "apex_ms": 950,
+    "boost_ms": 430,
+    "first_apex_ms": 400
+  }
+}
