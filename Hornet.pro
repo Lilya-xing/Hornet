@@ -58,6 +58,7 @@ SOURCES += \
     jumpstate.cpp \
     lwalkstate.cpp \
     lwallstate.cpp \
+    wallstate.cpp \
     main.cpp \
     motionconfig.cpp \
     platformworld.cpp \
@@ -82,6 +83,7 @@ HEADERS += \
     jumpstate.h \
     lwalkstate.h \
     lwallstate.h \
+    wallstate.h \
     motionconfig.h \
     phasedtimeline.h \
     platformworld.h \

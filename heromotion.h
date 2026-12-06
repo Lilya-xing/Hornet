@@ -58,6 +58,8 @@ public:
     bool atScreenWallTop() const { return wallIsScreenEdge() && pos.y() <= wallTop + 121.0; }
     double wallTime() const { return wallTimer; }
     bool climbing() const { return climbingFlag; }
+    // Holding toward the wall without Up: Hornet clings in place.
+    bool wallHolding() const { return phaseValue == WallCling && holdingFlag; }
     bool sprinting() const { return sprintFlag; }
     // Sprint FSM "Do Sprint Skid" -> "Skid End 1/2": a dash or sprint that
     // ends without input slides to a stop instead of halting dead.
@@ -98,6 +100,8 @@ private:
     void land(const PlatformWorld::Floor *floor);
     void becomeAirborne();
     void grabWall(const PlatformWorld::Wall *wall);
+    // Mantle FSM: pull up over a ledge whose top is within reach.
+    bool tryMantle(int side, quint32 window, double edgeX, double top);
     void releaseWall();
     void finishScript();
     void endDash();
@@ -148,6 +152,7 @@ private:
     double wallX = 0, wallTop = 0, wallBottom = 0;
     double wallTimer = 0;
     bool climbingFlag = false;
+    bool holdingFlag = false;
 
     // Scripted motion: either a lunge (velocity with collisions) or a mantle
     // path over a ledge (two straight segments, no collisions).

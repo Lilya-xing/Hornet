@@ -24,9 +24,10 @@
         <file>motion-config.json</file>
         <file>jump2.webp</file>
         <file>lwalk.webp</file>
-        <file>lwall.webp</file>
+        <file>wall.webp</file>
+        <file>charge_glow.webp</file>
+        <file>charge_ready.webp</file>
         <file>rwalk.webp</file>
-        <file>rwall.webp</file>
         <file>defence.webp</file>
         <file>defence_ground.webp</file>
         <file>back.webp</file>
@@ -189,6 +190,8 @@
         <file alias="game/hornet_beast_dash_attack_sword.wav">audio/game/hornet_beast_dash_attack_sword.wav</file>
         <file alias="game/hornet_bind_loop.wav">audio/game/hornet_bind_loop.wav</file>
         <file alias="game/hornet_bind_pt_1.wav">audio/game/hornet_bind_pt_1.wav</file>
+        <file alias="game/hornet_architect_bind_pt_1.wav">audio/game/hornet_architect_bind_pt_1.wav</file>
+        <file alias="game/hornet_architect_bind_pt_2.wav">audio/game/hornet_architect_bind_pt_2.wav</file>
         <file alias="game/hornet_bind_pt_2.wav">audio/game/hornet_bind_pt_2.wav</file>
         <file alias="game/hornet_cloak_swish_for_umbrella_quest_fin.wav">audio/game/hornet_cloak_swish_for_umbrella_quest_fin.wav</file>
         <file alias="game/hornet_double_jump.wav">audio/game/hornet_double_jump.wav</file>

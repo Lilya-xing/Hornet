@@ -3,6 +3,7 @@
 #include"statemachine.h"
 #include "heromotion.h"
 #include "phasedtimeline.h"
+#include "gameaudio.h"
 #include <QDateTime>
 
 AttackState::AttackState(QString name, QMovie *movie,Widget *widget,StateMachine *stateMachine)
@@ -95,13 +96,22 @@ void AttackState::phasedTick()
     // released control (thrust ended by its timer or by hitting the floor).
     while (!inTail && step < timeline->steps.size()) {
         const PhasedTimeline::Step &st = timeline->steps[step];
-        const bool done = st.untilRelease ? !m->programRunning() : now >= st.untilMs;
+        const double end = st.relative ? segmentStart + st.untilMs : st.untilMs;
+        const bool done = st.untilRelease ? !m->programRunning() : now >= end;
         if (!done)
             break;
-        const double at = st.untilRelease ? now : st.untilMs;
+        const double at = st.untilRelease ? now : end;
         ++step;
         if (step < timeline->steps.size()) {
-            beginSegment(timeline->steps[step].segment, at);
+            const PhasedTimeline::Step &next = timeline->steps[step];
+            beginSegment(next.segment, at);
+            if (!next.sound.isEmpty()) {
+                // Sounds that follow a landing (e.g. Shaman bind burst) and the
+                // end of the bind loop that the burst stops.
+                if (next.sound.contains(QStringLiteral("burst")))
+                    widget->audioEngine()->stopAction(widget->audioActionFor(name));
+                widget->audioEngine()->playAction(next.sound, false);
+            }
             continue;
         }
         // Recovery: "Downspike Recovery Land" when the thrust reached the

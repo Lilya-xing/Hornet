@@ -21,7 +21,11 @@ class PhasedTimeline
 {
 public:
     struct Segment { int start = 0, count = 0, loop = -1; };
-    struct Step { QString segment; double untilMs = 0; bool untilRelease = false; };
+    // A phase lasts until an absolute time, until the motion program releases
+    // ("release"), or for a time measured from its own start ("+1.2", after a
+    // landing of unknown length).  `sound` is an action played as it begins.
+    struct Step { QString segment; double untilMs = 0; bool untilRelease = false;
+                  bool relative = false; QString sound; };
 
     QVector<double> frameMs;
     QHash<QString, Segment> segments;
@@ -105,10 +109,15 @@ private:
                 const QJsonArray a = v.toArray();
                 Step st;
                 st.segment = a.at(0).toString();
-                if (a.at(1).isString())
+                if (a.at(1).isString() && a.at(1).toString().startsWith(QLatin1Char('+'))) {
+                    st.relative = true;
+                    st.untilMs = a.at(1).toString().mid(1).toDouble() * 1000.0;
+                } else if (a.at(1).isString()) {
                     st.untilRelease = true;   // "release": the motion program ended
-                else
+                } else {
                     st.untilMs = a.at(1).toDouble() * 1000.0;
+                }
+                st.sound = a.at(2).toString();
                 t.steps.append(st);
             }
             const QJsonObject tail = o.value(QStringLiteral("tail")).toObject();

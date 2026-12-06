@@ -46,6 +46,8 @@ public:
     QMovie *getMovie();
     virtual void enter();
     virtual void exit();
+    // Wall climbing and the ledge pull-up face the wall instead of away.
+    virtual bool facesWall() const { return false; }
     virtual void update();
     enum{
         MY_MOUSE_MOVE,

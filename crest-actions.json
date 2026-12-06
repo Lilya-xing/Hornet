@@ -1239,6 +1239,14 @@
    "file": "hornet_witch_vine_burst_separate_burst.wav",
    "length": 0.9541
   },
+  "hornet_architect_bind_pt_1": {
+   "file": "hornet_architect_bind_pt_1.wav",
+   "length": 1.0319
+  },
+  "hornet_architect_bind_pt_2": {
+   "file": "hornet_architect_bind_pt_2.wav",
+   "length": 1.4282
+  },
   "hornet_needle_dash": {
    "file": "hornet_needle_dash.wav",
    "length": 0.4452
@@ -1916,7 +1924,7 @@
     {
      "t": 0,
      "gravity": false,
-     "decel": 0.85
+     "decel": 0.68
     },
     {
      "t": 0.1667,
@@ -2347,7 +2355,11 @@
     {
      "t": 0.2611,
      "vx": 0.0,
-     "gravity": true,
+     "every": true,
+     "gravity": true
+    },
+    {
+     "t": 0.3611,
      "release": true
     }
    ]
@@ -2383,7 +2395,11 @@
     {
      "t": 0.2611,
      "vx": 0.0,
-     "gravity": true,
+     "every": true,
+     "gravity": true
+    },
+    {
+     "t": 0.3611,
      "release": true
     }
    ]
@@ -4290,11 +4306,7 @@
    "sounds": [
     {
      "t": 0,
-     "table": "Bind Hornet Voice"
-    },
-    {
-     "t": 0,
-     "clip": "hornet_bind_pt_1.wav",
+     "clip": "hornet_architect_bind_pt_1.wav",
      "pitch": [
       1.0,
       1.0
@@ -4302,27 +4314,8 @@
      "volume": 1.0
     },
     {
-     "t": 0,
-     "clip": "hornet_cloak_swish_for_umbrella_quest_fin.wav",
-     "pitch": [
-      1.0,
-      1.0
-     ],
-     "volume": 1.0
-    },
-    {
-     "clip": "hornet_bind_loop.wav",
-     "pitch": [
-      1.0,
-      1.0
-     ],
-     "volume": 1.0,
-     "t": 0,
-     "loop": true
-    },
-    {
-     "t": 1.2,
-     "clip": "hornet_bind_pt_2.wav",
+     "t": 0.8667,
+     "clip": "hornet_architect_bind_pt_2.wav",
      "pitch": [
       1.0,
       1.0
@@ -4338,26 +4331,18 @@
      "vy": 0.0
     },
     {
-     "t": 1.3667,
+     "t": 1.0,
      "vy": -0.25,
      "gravity": true,
      "release": true
     }
-   ],
-   "stopAt": {
-    "clip": "hornet_bind_loop",
-    "t": 1.2
-   }
+   ]
   },
   "architect_bind_air": {
    "sounds": [
     {
      "t": 0,
-     "table": "Bind Hornet Voice"
-    },
-    {
-     "t": 0,
-     "clip": "hornet_bind_pt_1.wav",
+     "clip": "hornet_architect_bind_pt_1.wav",
      "pitch": [
       1.0,
       1.0
@@ -4365,27 +4350,8 @@
      "volume": 1.0
     },
     {
-     "t": 0,
-     "clip": "hornet_cloak_swish_for_umbrella_quest_fin.wav",
-     "pitch": [
-      1.0,
-      1.0
-     ],
-     "volume": 1.0
-    },
-    {
-     "clip": "hornet_bind_loop.wav",
-     "pitch": [
-      1.0,
-      1.0
-     ],
-     "volume": 1.0,
-     "t": 0,
-     "loop": true
-    },
-    {
-     "t": 1.2,
-     "clip": "hornet_bind_pt_2.wav",
+     "t": 1.0,
+     "clip": "hornet_architect_bind_pt_2.wav",
      "pitch": [
       1.0,
       1.0
@@ -4404,20 +4370,12 @@
      "decel": 0.85
     },
     {
-     "t": 0.02,
-     "decel": 0.85
-    },
-    {
-     "t": 1.3667,
+     "t": 1.1333,
      "vy": -0.25,
      "gravity": true,
      "release": true
     }
-   ],
-   "stopAt": {
-    "clip": "hornet_bind_loop",
-    "t": 1.2
-   }
+   ]
   },
   "shaman_bind_ground": {
    "sounds": [
@@ -4515,15 +4473,6 @@
      "volume": 1.0,
      "t": 0,
      "loop": true
-    },
-    {
-     "t": 1.2,
-     "clip": "hornet_bind_pt_2.wav",
-     "pitch": [
-      1.0,
-      1.0
-     ],
-     "volume": 1.0
     }
    ],
    "program": [
@@ -4537,20 +4486,30 @@
      "decel": 0.85
     },
     {
-     "t": 0.02,
-     "decel": 0.85
-    },
-    {
-     "t": 1.4,
-     "vy": -0.25,
-     "gravity": true,
-     "release": true
+     "t": 0.2,
+     "vx": 0.0,
+     "vy": -30.0,
+     "every": true,
+     "gravity": false,
+     "endOnLand": true
     }
-   ],
-   "stopAt": {
-    "clip": "hornet_bind_loop",
-    "t": 1.2
-   }
+   ]
+  },
+  "shaman_bind_impact": {
+   "sounds": []
+  },
+  "shaman_bind_burst": {
+   "sounds": [
+    {
+     "t": 0,
+     "clip": "hornet_bind_pt_2.wav",
+     "pitch": [
+      1.0,
+      1.0
+     ],
+     "volume": 1.0
+    }
+   ]
   },
   "needle_throw": {
    "sounds": [

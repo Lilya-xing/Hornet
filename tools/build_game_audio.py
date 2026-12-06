@@ -448,7 +448,9 @@ def build(game: Game, ex: Extractor):
     actions['reaper_attack_down'] = {
         'sounds': [tab(0, voice_attack), obj_sound('Attacks/Scythe/DownSlash New', antic)],
         'program': [
-            {'t': 0, 'gravity': False, 'decel': 0.85},
+            # Antic runs DecelerateV2 0.85 *and* DecelerateXY 0.8 every step:
+            # Hornet all but stops in the air before the slash.
+            {'t': 0, 'gravity': False, 'decel': round(0.85 * 0.8, 4)},
             {'t': antic, 'vx': 30.0, 'vy': -30.0, 'decel': 0.7, 'gravity': False, 'endOnLand': True},
             {'t': round(antic + ex.dur('reaper', 'v3 Down Slash'), 4), 'gravity': True, 'release': True}]}
     # Beast (Warrior): "SpinBall Antic" -> "SpinBall Launch" -> "SpinBall Start/Air".
@@ -538,7 +540,9 @@ def build(game: Game, ex: Extractor):
             'sounds': [snd(t, ex.wav(clip)), tab(t, voice_heavy)],
             'program': [{'t': 0, 'keepVx': True, 'gravity': False},
                         {'t': t, 'vx': -cfg['wanderer']['dashStabSpeed'], 'every': True, 'gravity': False},
-                        {'t': round(t + 0.15, 4), 'vx': 0.0, 'gravity': True, 'release': True}]}
+                        # Wanderer Recovery: "Dash Attack Recover" with velocity 0, then control.
+                        {'t': round(t + 0.15, 4), 'vx': 0.0, 'every': True, 'gravity': True},
+                        {'t': round(t + 0.15 + ex.dur('wanderer', 'Dash Attack Recover'), 4), 'release': True}]}
     # Beast: "Warrior Antic" -> "Warrior Leap" -> "Warrior Slash" (until landing).
     antic = ex.dur('beast', 'Dash Attack Antic')
     leap = ex.dur('beast', 'Dash Attack Leap')
@@ -751,6 +755,33 @@ def build(game: Game, ex: Extractor):
             actions[f'{crest}_bind_{where}'] = {
                 'sounds': sounds, 'program': prog,
                 'stopAt': {'clip': loop_src['clip'][:-4], 't': bind_t}}
+            if crest == 'shaman' and where == 'air':
+                # Bind Air -> Shaman Air (decelerate to the clip's trigger) ->
+                # Shaman Fall (straight down at max fall speed until grounded)
+                # -> Shaman Impact -> Bind Ground ... Bind Burst.  The bind
+                # loop and hornet_bind_pt_2 follow the landing, so the pet
+                # plays them from the timeline (shaman_bind_burst).
+                air = ex.trig('shaman', 'BindCharge Air')
+                actions['shaman_bind_air'] = {
+                    'sounds': [tab(0, bind_voice), snd(0, pt1), swish, dict(loop_src, t=0, loop=True)],
+                    'program': [{'t': 0, 'gravity': False, 'clampVy': [-12.0, 7.5], 'decel': 0.85},
+                                {'t': air, 'vx': 0.0, 'vy': -hc['MAX_FALL_VELOCITY'], 'every': True,
+                                 'gravity': False, 'endOnLand': True}]}
+                actions['shaman_bind_impact'] = {'sounds': []}
+                actions['shaman_bind_burst'] = {'sounds': [snd(0, pt2)]}
+            if crest == 'architect':
+                # Architect binds by Quick Craft (tool restore): Quick Craft
+                # Start (hornet_architect_bind_pt_1) -> QC Start Ground/Air ->
+                # Crafting Started -> Quick Craft Burst at the clip's second
+                # trigger (hornet_architect_bind_pt_2, TryReplenishTools).
+                clip = 'Quick Craft Ground' if where == 'ground' else 'Quick Craft Air'
+                burst_at = ex.trig('hunter', clip, 1)
+                actions[f'architect_bind_{where}'] = {
+                    'sounds': [snd(0, ex.wav('hornet_architect_bind_pt_1')),
+                               snd(burst_at, ex.wav('hornet_architect_bind_pt_2'))],
+                    'program': ([{'t': 0, 'gravity': False, 'vx': 0.0, 'vy': 0.0}] if where == 'ground' else
+                                [{'t': 0, 'gravity': False, 'clampVy': [-12.0, 7.5], 'decel': 0.85}])
+                               + [{'t': ex.dur('hunter', clip), 'vy': -0.25, 'gravity': True, 'release': True}]}
 
     # -- Harpoon Dash FSM (Clawline / "飞针"), free-air throw ---------------
     #   Take Control: AffectedByGravity(0); Kick Up?: Translate y +0.25 on ground

@@ -109,7 +109,7 @@ class Renderer:
                 # Effects are authored against a dark atlas background. Use
                 # luminance as coverage so black/purple atlas fringes do not
                 # become a visible halo around the white hit flash.
-                frame.alpha_composite(self.light_layer(self.sprite(effect.frames[ei])))
+                frame.alpha_composite(self.fx(self.sprite(effect.frames[ei])))
             frames.append(frame); delays.append(20)
         if recovery:
             f,d=self.sequence(recovery); frames+=f;delays+=d
@@ -170,6 +170,11 @@ class Renderer:
             f,d=self.sequence(recovery); frames+=f;delays+=d
         return frames,delays
 
+    def fx(self, sprite):
+        """Slash effects: real colours and alpha (Sprites/Default-ColorFlash),
+        except Shaman's Screen-blended effects (luminance only)."""
+        return self.light_layer(sprite) if getattr(self, 'profile', '') == 'shaman' else sprite
+
     @staticmethod
     def light_layer(sprite):
         # FX only: interpret the dark blue/black halo as absence of light.
@@ -188,6 +193,7 @@ class Renderer:
         manifest=json.loads((out/'crest-manifest.json').read_text()) if only and (out/'crest-manifest.json').exists() else {}
         common=self.libs['Knight']
         for profile,lib in PROFILES.items():
+            self.profile=profile
             if only and profile != only: continue
             # Explicit candidate order follows each crest's actual clip names.
             specs={
@@ -287,7 +293,7 @@ class Renderer:
                         frames,delays=(self.sequence(body) if outname=='attack_charged'
                                        else self.attack(body,effect,None))
                 # Two common idle poses make the switch back visually settle.
-                idle=find_clip(common,['idle']); tail,td=self.sequence(idle); frames+=tail[:2];delays+=td[:2]
+                # no idle tail: the pet returns to idle / fall / wall itself
                 filename=f'crest_{profile}_{outname}.webp'; self.save(out/filename,frames,delays)
                 entry={'file':filename,'body':body.name,'effect':effect.name if effect else None}
                 if profile == 'shaman' and outname == 'attack':
@@ -309,8 +315,7 @@ class Renderer:
                 else:
                     if not any(clips): continue
                     frames,delays=self.concat_sequences(clips)
-                idle=find_clip(common,['idle']); tail,td=self.sequence(idle)
-                frames+=tail[:2]; delays+=td[:2]
+                # no idle tail (see above)
                 filename=f'crest_{profile}_{outname}.webp'; self.save(out/filename,frames,delays)
                 entries[outname]={'file':filename, **metadata}
             manifest[profile]={'library':lib,'actions':entries}

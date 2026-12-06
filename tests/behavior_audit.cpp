@@ -88,6 +88,7 @@ static Run record(Widget &w, const QString &label, const QString &via, const QSt
                   const std::function<void(int)> &during = {}, Script script = {})
 {
     fprintf(stderr, "> %s %s\n", qPrintable(via), qPrintable(label));
+    std::stable_sort(script.begin(), script.end(), [](const auto &a, const auto &b) { return a.first < b.first; });
     Run r;
     r.crest = QString::number(w.crestStyle());
     r.label = label; r.via = via; r.expect = expect;
@@ -191,7 +192,11 @@ static void analyse(Widget &w, Run &r, State *expected, bool expectGroundEnd = t
         // Phase-driven moves hold/loop clips for their FSM state times: compare
         // with the timeline (program release + recovery clip), not the file.
         const PhasedTimeline *tl = PhasedTimeline::find(expected->getMovie()->fileName());
-        if (tl && !tl->steps.isEmpty()) {
+        bool relative = false;
+        if (tl) for (const auto &st : tl->steps) if (st.relative) relative = true;
+        if (tl && !tl->steps.isEmpty() && relative) {
+            // Phases timed from a landing (Shaman air bind): length depends on the fall.
+        } else if (tl && !tl->steps.isEmpty()) {
             double expect = 0;
             for (const auto &st : tl->steps) if (!st.untilRelease) expect = st.untilMs;
             if (release > expect) expect = release;
@@ -484,7 +489,7 @@ int main(int argc, char **argv)
         const auto P = [&](int k) { return [&w, k] { key(w, k, true); }; };
         const auto Rl = [&](int k) { return [&w, k] { key(w, k, false); }; };
         scenario("wall: cling, climb, wall jump", 6000, [] {}, {
-            {0, P(Qt::Key_A)}, {900, P(Qt::Key_W)}, {2200, Rl(Qt::Key_W)},
+            {0, P(Qt::Key_A)}, {0, P(Qt::Key_W)}, {2200, Rl(Qt::Key_W)},
             {2300, P(Qt::Key_Space)}, {2330, Rl(Qt::Key_A)}, {2600, Rl(Qt::Key_Space)},
         }, [&](Run &r) {
             double best = 1e9; bool clung = false, airAfter = false;
@@ -495,6 +500,42 @@ int main(int argc, char **argv)
             if (!r.s.last().ground) r.issues << "did not land after the wall jump";
         });
     }
+    // Wall controls: holding toward the wall clings in place (no pose
+    // flicker), Up climbs, letting go slides down.
+    settle(w, 0.08);
+    {
+        const auto P = [&](int k) { return [&w, k] { key(w, k, true); }; };
+        const auto Rl = [&](int k) { return [&w, k] { key(w, k, false); }; };
+        scenario("wall: hold, climb, slide", 5200, [] {}, {
+            {0, P(Qt::Key_W)}, {700, Rl(Qt::Key_W)},            // walk in with Up: grab the screen edge
+            {0, P(Qt::Key_A)}, {2200, P(Qt::Key_W)}, {3000, Rl(Qt::Key_W)}, {3600, Rl(Qt::Key_A)},
+        }, [&](Run &r) {
+            auto at = [&](int t) { const Sample *b = nullptr; for (const Sample &x : r.s) if (x.t <= t) b = &x; return b; };
+            const Sample *h0 = at(1300), *h1 = at(2150), *c1 = at(2950), *s1 = at(4300);
+            if (!h0 || h0->state != "lwall") { r.issues << "did not cling to the screen edge"; return; }
+            if (std::abs(h1->y - h0->y) > 2) r.issues << QString("holding toward the wall moved %1 px").arg(h1->y - h0->y);
+            if (c1->y > h1->y - 20) r.issues << "Up did not climb";
+            if (s1->y < c1->y + 15 && s1->state == "lwall") r.issues << "releasing did not slide down";
+            int switches = 0; QString last;
+            for (const Sample &x : r.s) if (x.t > 400 && x.t < 3500) { if (!last.isEmpty() && x.state != last) ++switches; last = x.state; }
+            if (switches > 2) r.issues << QString("pose switched %1 times while on the wall (flicker)").arg(switches);
+        });
+    }
+    w.setControlMode(false);
+    // A slash in mid-air hands over to the falling pose, never a standing one.
+    for (State *st : {static_cast<State *>(w.attackUpState), static_cast<State *>(w.attackState)}) {
+        settle(w);
+        w.motionCore()->setFeet(QPointF(A.center().x(), A.bottom() - 500)); w.motionCore()->drop(); waitMs(20);
+        scenario(QString("mid-air %1 ends falling").arg(st->getName()), 1500, [&, st] { w.stateMachine->restartState(st); }, {},
+                 [&, st](Run &r) {
+            for (int i = 1; i < r.s.size(); ++i)
+                if (r.s[i - 1].state == st->getName() && r.s[i].state != st->getName()) {
+                    if (!r.s[i].ground && r.s[i].state == "idle") r.issues << "ended in the standing pose in mid-air";
+                    break;
+                }
+        });
+    }
+    w.setControlMode(true);
     // Esc leaves keyboard control.
     settle(w);
     key(w, Qt::Key_Escape, true); key(w, Qt::Key_Escape, false);

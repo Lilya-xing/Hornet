@@ -13,6 +13,8 @@
 #include <QDateTime>
 #include <QSettings>
 #include <QImageReader>
+#include <QPainter>
+#include "phasedtimeline.h"
 #include "colorgrade.h"
 #include <QtMath>
 #include "motionconfig.h"
@@ -689,10 +691,12 @@ void Widget::updateCharge(bool held)
         const qint64 heldMs = now - attackPressedAt;
         if (!chargeBegun && heldMs > qint64(cfg.chargeBeginTime * 1000)) {
             chargeBegun = true;
+            chargeClock.start();
             audio->playAction(QStringLiteral("nail_charge"), false);
         }
         if (!chargeReady && heldMs >= qint64(cfg.chargeTime * 1000)) {
             chargeReady = true;
+            chargeClock.restart();
             audio->stopAction(QStringLiteral("nail_charge"), true);
             audio->playAction(QStringLiteral("nail_charge_ready"), false);
         }
@@ -904,6 +908,10 @@ void Widget::syncVisual()
         // the resting pose when none of them applies any more.
         facingLeftState = motion->facingLeft();
         return;
+    } else if ((current == lwallState || current == rwallState) &&
+               static_cast<WallState *>(current)->busy()) {
+        facingLeftState = motion->facingLeft();
+        return; // the mantle's landing clip finishes first
     } else if (!isLocomotion(current)) {
         return; // attacks, binds and crest arts finish on their own
     }
@@ -917,10 +925,7 @@ void Widget::syncVisual()
     facingLeftState = motion->facingLeft();
     if (current == lwalkState || current == rwalkState)
         current->getMovie()->setSpeed(motion->sprinting() ? 150 : 100);
-    else if (current == lwallState)
-        lwallState->setClimbing(motion->climbing() || motion->mantling());
-    else if (current == rwallState)
-        rwallState->setClimbing(motion->climbing() || motion->mantling());
+    // Wall states pick cling / slide / climb / mantle themselves.
 }
 
 QPointF Widget::footOffset() const
@@ -1020,6 +1025,7 @@ void Widget::updateAi(HeroMotion::Input &input)
         }
         input.left = aiDir < 0;
         input.right = aiDir > 0;
+        input.up = aiDir != 0;   // climb window frames on the way (Up = climb)
         return;
     }
     if (aiDir == 0)
@@ -1035,6 +1041,7 @@ void Widget::updateAi(HeroMotion::Input &input)
     }
     input.left = aiDir < 0;
     input.right = aiDir > 0;
+    input.up = aiDir != 0;       // Up climbs walls; walking into a frame climbs it
 }
 
 void Widget::physicsTick()
@@ -1093,6 +1100,8 @@ void Widget::physicsTick()
             needleElapsed += slice * 1000;
         remaining -= slice;
     } while (remaining > 1e-4 && !homeModeEnabled);
+    if (attackPressedAt >= 0 && (chargeBegun || chargeReady))
+        paintSprite();
     if (stateMachine->getCurrentState() == needleThrowState && needleElapsed >= needleEndMs &&
         !motion->programRunning() && !motion->grounded()) {
         // Control is back in the air (or on a wall): no idle tail mid-air.
@@ -1259,10 +1268,10 @@ void Widget::initState()
     rwalkState = new RWalkState("rwalk",new QMovie(":/gifs/rwalk.webp"),this,stateMachine);
     connect(rwalkState,&RWalkState::enterState,this,&Widget::on_enterState);
 
-    lwallState = new LWallState("lwall",new QMovie(":/gifs/lwall.webp"),this,stateMachine);
+    lwallState = new LWallState("lwall",new QMovie(":/gifs/wall.webp"),this,stateMachine);
     connect(lwallState,&LWallState::enterState,this,&Widget::on_enterState);
 
-    rwallState = new RWallState("rwall",new QMovie(":/gifs/rwall.webp"),this,stateMachine);
+    rwallState = new RWallState("rwall",new QMovie(":/gifs/wall.webp"),this,stateMachine);
     connect(rwallState,&RWallState::enterState,this,&Widget::on_enterState);
 
     dashState = new DashState("dash",new QMovie(":/gifs/dash.webp"),this,stateMachine);
@@ -1286,6 +1295,16 @@ void Widget::initState()
     doubleJumpState = new JumpState("double_jump",new QMovie(":/gifs/double_jump.webp"),this,stateMachine);
     connect(doubleJumpState,&JumpState::enterState,this,&Widget::on_enterState);
 
+    for (auto [file, dst] : {std::pair<const char *, QVector<QImage> *>{":/gifs/charge_glow.webp", &chargeGlowFrames},
+                             std::pair<const char *, QVector<QImage> *>{":/gifs/charge_ready.webp", &chargeReadyFrames}}) {
+        QImageReader reader(QString::fromLatin1(file));
+        while (reader.canRead()) {
+            const QImage img = reader.read();
+            if (img.isNull())
+                break;
+            dst->append(img.convertToFormat(QImage::Format_ARGB32_Premultiplied));
+        }
+    }
     needleThrowState = new AttackState("needle_throw", new QMovie(":/gifs/harpoon_dash_common.webp"),
                                        this, stateMachine);
     // Decode once at startup: decoding a wide transparent GIF on the first
@@ -1359,6 +1378,25 @@ void Widget::on_enterState(){
     ui->label->setAlignment(Qt::AlignCenter);
     placeWindow();
 }
+void Widget::drawChargeGlow(QPixmap &frame) const
+{
+    // HeroController nail charge: "NA Charge" glows from NAIL_CHARGE_BEGIN_TIME,
+    // "NA Charged" loops once the charge is complete, until Attack is released.
+    if (attackPressedAt < 0 || (!chargeBegun && !chargeReady) || frame.isNull())
+        return;
+    const QString file = chargeReady ? QStringLiteral(":/gifs/charge_ready.webp")
+                                     : QStringLiteral(":/gifs/charge_glow.webp");
+    const QVector<QImage> &frames = chargeReady ? chargeReadyFrames : chargeGlowFrames;
+    const PhasedTimeline *tl = PhasedTimeline::find(file);
+    if (frames.isEmpty() || !tl)
+        return;
+    const int i = tl->frameAt(QStringLiteral("loop"), chargeClock.elapsed());
+    if (i < 0 || i >= frames.size())
+        return;
+    QPainter p(&frame);
+    p.drawImage((frame.width() - frames[i].width()) / 2, 0, frames[i]);
+}
+
 void Widget::paintSprite()
 {
     State *state=stateMachine->getCurrentState();
@@ -1369,9 +1407,12 @@ void Widget::paintSprite()
     // Silksong's hero shader + camera grade (bloom, curves, saturation).
     if (!name.startsWith(QStringLiteral("home_")))
         frame=ColorGrade::instance().frame(movie->fileName(), movie->currentFrameNumber(), frame);
-    // Walk/wall GIFs already encode their side. All other source sprites face left.
-    const bool directional=name=="lwalk" || name=="rwalk" || name=="lwall" || name=="rwall";
-    if (!directional && !name.startsWith(QStringLiteral("home_")) && !facingLeftState)
+    if (!name.startsWith(QStringLiteral("home_")))
+        drawChargeGlow(frame);
+    // Walk GIFs already encode their side. All other source sprites face left.
+    const bool directional=name=="lwalk" || name=="rwalk";
+    const bool facingLeft = state->facesWall() ? !facingLeftState : facingLeftState;
+    if (!directional && !name.startsWith(QStringLiteral("home_")) && !facingLeft)
         frame=frame.transformed(QTransform().scale(-1,1));
     if (homeModeEnabled && !frame.isNull() && !homeCanvasClip.isEmpty())
         frame = frame.copy(homeCanvasClip);

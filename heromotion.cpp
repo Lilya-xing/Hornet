@@ -363,12 +363,19 @@ void HeroMotion::stepFree(double dt)
         const bool toward = (wall->solidSide > 0 && dir > 0) || (wall->solidSide < 0 && dir < 0);
         velocity.setX(0);
         if (toward && phaseValue == Airborne && !rootedFlag) {
+            // Ledge grab: the window's top edge is within reach of her hands
+            // (between her feet and ~85% of her height above them) -> catch
+            // the corner and pull up instead of clinging below it.
+            const double reach = pos.y() - wall->y0;
+            if (wall->window && reach > 0 && reach <= cfg.bodyHeight * 0.85 &&
+                tryMantle(wall->solidSide, wall->window, wall->x, wall->y0))
+                return;
             grabWall(wall);
             return;
         }
-        if (toward && phaseValue == Grounded && !rootedFlag) {
-            // Running into a window frame: after a short push Hornet grabs
-            // it and starts scrambling up.
+        if (toward && in.up && phaseValue == Grounded && !rootedFlag) {
+            // Running into a window frame with Up held: after a short push
+            // Hornet grabs it and starts scrambling up.
             pushTimer += dt;
             if (pushTimer >= cfg.wallGrabDelay) {
                 grabWall(wall);
@@ -595,6 +602,36 @@ void HeroMotion::grabWall(const PlatformWorld::Wall *wall)
     emit wallGrabbed(wallSideValue);
 }
 
+bool HeroMotion::tryMantle(int side, quint32 window, double edgeX, double top)
+{
+    // Screen walls border the inside of the display; windows are on the
+    // opposite side.  A maximized window can share the screen edge, so step
+    // inward when looking for its top instead of off-screen.
+    const MotionConfig &cfg = MotionConfig::instance();
+    const double overX = edgeX + (window ? side : -side) * (cfg.halfWidth + 10);
+    const auto *floor = world->floorAt(overX, 4, top, 2.5);
+    if (!floor || floor->y < world->minimumVisibleFeetY(QPointF(overX, floor->y)))
+        return false;
+    // Mantle: pull up to the edge, then step onto it.
+    if (phaseValue == WallCling)
+        climbingFlag = false;
+    wallSideValue = side;
+    wallWindow = window;
+    wallX = edgeX;
+    facingLeftFlag = side > 0;      // as on the wall; the pull-up faces the ledge
+    mantle = true;
+    phaseValue = Scripted;
+    scriptTime = 0;
+    scriptDuration = cfg.mantleTime;
+    mantleStart = pos;
+    mantleCorner = QPointF(pos.x(), floor->y);
+    mantleEnd = QPointF(overX, floor->y);
+    jumping = doubleJumping = airSprint = false;
+    velocity = {};
+    emit mantled();
+    return true;
+}
+
 void HeroMotion::releaseWall()
 {
     // While clinging the sprite hugs the wall line, so the collision box
@@ -633,9 +670,14 @@ void HeroMotion::stepWall(double dt)
         becomeAirborne();
         return;
     }
-    climbingFlag = (toward || in.up) && !in.down;
+    // Up climbs; holding toward the wall clings in place; Down slides fast;
+    // no input slides down the wall.
+    climbingFlag = in.up && !in.down;
+    holdingFlag = toward && !in.up && !in.down;
     if (climbingFlag)
         velocity.setY(-cfg.px(cfg.wallClimbSpeed));
+    else if (holdingFlag)
+        velocity.setY(0);
     else
         velocity.setY(cfg.px(in.down ? cfg.wallSlideFastSpeed : cfg.wallSlideSpeed));
 
@@ -649,23 +691,8 @@ void HeroMotion::stepWall(double dt)
         // Screen walls border the inside of the display; windows are on the
         // opposite side. A maximized window can share the screen edge, so
         // step inward when looking for its top instead of off-screen.
-        const double overX = wallX + (wallWindow ? wallSideValue : -wallSideValue)
-                                      * (cfg.halfWidth + 10);
-        if (const auto *top = world->floorAt(overX, 4, wallTop, 2.5);
-            top && top->y >= world->minimumVisibleFeetY(QPointF(overX, top->y))) {
-            // Mantle: pull up to the edge, then step onto it.
-            mantle = true;
-            phaseValue = Scripted;
-            scriptTime = 0;
-            scriptDuration = cfg.mantleTime;
-            mantleStart = pos;
-            mantleCorner = QPointF(pos.x(), top->y);
-            mantleEnd = QPointF(overX, top->y);
-            climbingFlag = false;
-            velocity = {};
-            emit mantled();
+        if (tryMantle(wallSideValue, wallWindow, wallX, wallTop))
             return;
-        }
         newY = qMax(newY, reachY);
         if (newY <= reachY)
             velocity.setY(0);

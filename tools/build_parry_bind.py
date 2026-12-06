@@ -57,7 +57,7 @@ def main():
     K = lambda name: find_clip(knight, [name])
     idle = K('idle')
     tail, tail_delays = r.sequence(idle)
-    tail, tail_delays = tail[:2], tail_delays[:2]
+    tail, tail_delays = [], []   # no idle tail: mid-air parry/bind must not end standing
     report = {}
 
     # -- parry ------------------------------------------------------------

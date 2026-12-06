@@ -217,6 +217,11 @@ protected:
     qint64 lastSlashAt = 0;
     bool lastSlashAlt = false; // next ordinary slash uses the alternate object
     qint64 attackPressedAt = -1;
+    // Nail charge glow ("NA Charge" / "NA Charged" hero effects) drawn over
+    // whatever pose Hornet is in while Attack is held.
+    QVector<QImage> chargeGlowFrames, chargeReadyFrames;
+    QElapsedTimer chargeClock;
+    void drawChargeGlow(QPixmap &frame) const;
     bool chargeReady = false;
     bool lookUpWasHeld = false;
     StateMachine::AutoMode modeBeforeHome = StateMachine::ManualMode;

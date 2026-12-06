@@ -48,3 +48,7 @@ backup/
 
 # macOS metadata
 .DS_Store
+
+# replaced by wall.webp
+lwall.webp
+rwall.webp

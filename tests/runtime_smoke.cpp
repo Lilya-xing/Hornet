@@ -139,6 +139,18 @@ int main(int argc,char**argv) {
   }
  }
  {
+  // Mantle FSM ledge grab: jumping toward a window whose top is just above
+  // her feet catches the corner and pulls her up onto it.
+  PlatformWorld ledge; ledge.setFakeWindows({{11, QRectF(area.left()+500, area.bottom()-200, 400, 200)}}); ledge.refresh();
+  HeroMotion g(&ledge); g.setFeet({area.left()+420, area.bottom()}); g.drop(true); g.setFacingLeft(false);
+  HeroMotion::Input in; in.right=true; in.jump=true; g.setInput(in); g.pressJump();
+  bool mantled=false; int steps=0;
+  while (steps<200 && !(mantled && g.grounded())) { g.step(0.02); ++steps; if (g.mantling()) mantled=true; }
+  qInfo()<<"ledge grab: mantled"<<mantled<<"feet"<<g.feet()<<"top"<<area.bottom()-200;
+  check(mantled && g.grounded() && std::abs(g.feet().y()-(area.bottom()-200))<1 && g.feet().x()>area.left()+500,
+        "jump at a window edge just out of reach grabs the ledge and pulls up");
+ }
+ {
   // Sprint FSM: a tapped ground dash skids to a stop (Do Sprint Skid ->
   // Skid End 1/2) instead of halting dead; move input cancels the skid.
   PlatformWorld floor; floor.setUseWindows(false); floor.refresh();
