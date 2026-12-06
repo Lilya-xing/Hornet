@@ -1,0 +1,55 @@
+# Qt Creator and qmake generated files
+*.pro.user
+*.pro.user.*
+Makefile
+qmake_qmake_qm_files.qrc
+.qmake.stash
+moc_*.cpp
+moc_*.h
+moc_predefs.h
+ui_*.h
+rcc_*.cpp
+qrc_*.cpp
+*.o
+
+# Local build output
+build/
+debug/
+release/
+dist/
+*.app/
+*.dSYM/
+
+# Generated from YOUR copy of Hollow Knight: Silksong by tools/build_assets.sh.
+# Game sprites, animations, sounds and extracted data are Team Cherry's and
+# are never committed.
+*.webp
+*.gif
+audio/
+extracted/
+game_data/
+crest-actions.json
+crest-manifest.json
+action-timelines.json
+color-grade.json
+harpoon-timeline.json
+home-scene.json
+jump-timelines.json
+parry-bind.json
+sprite-build.json
+icon.png
+icon.icns
+icon-*.png
+icon.rc
+
+# Python
+__pycache__/
+.venv/
+
+# Local working folders
+backup/
+.stage/
+罗生门歌词/
+
+# macOS metadata
+.DS_Store

@@ -1,0 +1,16 @@
+{
+  "_comment": "Desktop-only motion values (screen points / game units / seconds). Hero physics, crest timings and action programs come from crest-actions.json, generated from the game by tools/build_game_audio.py. Keys in a 'hero' object here (or in a copy of this file in the app config folder, see README) override those game values: runSpeed, walkSpeed, gravity, maxFallSpeed, jumpSpeed, dashSpeed, dashTime, airDashTime, dashCooldown, sprintSpeed, airSprintSpeed, chargeTime.",
+  "pixelsPerUnit": 64,
+  "body": { "halfWidth": 28, "height": 180, "footX": 320, "footY": 379, "wallSnap": 3 },
+  "hero": {
+    "coyoteTime": 0.08,
+    "airDashes": 1,
+    "wallSlideSpeed": 5.0,
+    "wallSlideFastSpeed": 12.0,
+    "wallClimbSpeed": 3.6,
+    "wallJumpKick": 10.0,
+    "wallJumpLock": 0.13,
+    "wallGrabDelay": 0.12,
+    "mantleTime": 0.30
+  }
+}

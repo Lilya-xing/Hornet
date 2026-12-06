@@ -1,0 +1,250 @@
+<RCC>
+    <qresource prefix="/gifs">
+        <file>attack.webp</file>
+        <file>attack_alt.webp</file>
+        <file>attack_up.webp</file>
+        <file>attack_down.webp</file>
+        <file>harpoon_dash_common.webp</file>
+        <file>harpoon-timeline.json</file>
+        <file>crest_taunt.webp</file>
+        <file>crest_beast_taunt.webp</file>
+        <file>crest-actions.json</file>
+        <file>color-grade.json</file>
+        <file>home_bell.webp</file>
+        <file>home_wake.webp</file>
+        <file>home_sit.webp</file>
+        <file>attack_dash.webp</file>
+        <file>dash.webp</file>
+        <file>duck.webp</file>
+        <file>idle.webp</file>
+        <file>jump1.webp</file>
+        <file>double_jump.webp</file>
+        <file>jump-timelines.json</file>
+        <file>action-timelines.json</file>
+        <file>motion-config.json</file>
+        <file>jump2.webp</file>
+        <file>lwalk.webp</file>
+        <file>lwall.webp</file>
+        <file>rwalk.webp</file>
+        <file>rwall.webp</file>
+        <file>defence.webp</file>
+        <file>defence_ground.webp</file>
+        <file>back.webp</file>
+        <file>crest_beast_attack_up.webp</file>
+        <file>crest_shaman_attack_alt.webp</file>
+        <file>crest_shaman_attack_down.webp</file>
+        <file>crest_shaman_attack_up.webp</file>
+        <file>crest_witch_attack_up.webp</file>
+        <file>crest_hunter_attack.webp</file>
+        <file>crest_hunter_attack_alt.webp</file>
+        <file>crest_hunter_attack_up.webp</file>
+        <file>crest_hunter_attack_down.webp</file>
+        <file>crest_hunter_attack_dash.webp</file>
+        <file>crest_hunter_attack_charged.webp</file>
+        <file>crest_wanderer_attack.webp</file>
+        <file>crest_wanderer_attack_alt.webp</file>
+        <file>crest_wanderer_attack_up.webp</file>
+        <file>crest_wanderer_attack_down.webp</file>
+        <file>crest_wanderer_attack_dash.webp</file>
+        <file>crest_wanderer_attack_charged.webp</file>
+        <file>crest_wanderer_wall_slash.webp</file>
+        <file>crest_wanderer_dash_attack_alt.webp</file>
+        <file>crest_reaper_attack.webp</file>
+        <file>crest_reaper_attack_alt.webp</file>
+        <file>crest_reaper_attack_up.webp</file>
+        <file>crest_reaper_attack_down.webp</file>
+        <file>crest_reaper_attack_dash.webp</file>
+        <file>crest_reaper_attack_charged.webp</file>
+        <file>crest_reaper_dash_upper.webp</file>
+        <file>crest_reaper_v3_down_slash.webp</file>
+        <file>crest_beast_attack.webp</file>
+        <file>crest_beast_attack_alt.webp</file>
+        <file>crest_beast_attack_dash.webp</file>
+        <file>crest_beast_attack_charged.webp</file>
+        <file>crest_beast_needle_art_dash.webp</file>
+        <file>crest_beast_spinball.webp</file>
+        <file>crest_beast_dash_spinball.webp</file>
+        <file>crest_witch_attack.webp</file>
+        <file>crest_witch_attack_alt.webp</file>
+        <file>crest_witch_attack_down.webp</file>
+        <file>crest_witch_attack_dash.webp</file>
+        <file>crest_witch_attack_charged.webp</file>
+        <file>crest_witch_revenge_slash.webp</file>
+        <file>crest_witch_downspike_followup.webp</file>
+        <file>crest_witch_sprint_followup.webp</file>
+        <file>crest_architect_attack.webp</file>
+        <file>crest_architect_attack_alt.webp</file>
+        <file>crest_architect_attack_up.webp</file>
+        <file>crest_architect_attack_down.webp</file>
+        <file>crest_architect_attack_dash.webp</file>
+        <file>crest_architect_attack_charged.webp</file>
+        <file>crest_architect_drill_grind.webp</file>
+        <file>crest_architect_drill_grind_charged.webp</file>
+        <file>crest_shaman_attack.webp</file>
+        <file>crest_shaman_attack_dash.webp</file>
+        <file>crest_shaman_attack_charged.webp</file>
+        <file>crest_hunter_bind_ground.webp</file>
+        <file>crest_hunter_bind_air.webp</file>
+        <file>crest_wanderer_bind_ground.webp</file>
+        <file>crest_wanderer_bind_air.webp</file>
+        <file>crest_reaper_bind_ground.webp</file>
+        <file>crest_reaper_bind_air.webp</file>
+        <file>crest_beast_bind_ground.webp</file>
+        <file>crest_beast_bind_air.webp</file>
+        <file>crest_witch_bind_ground.webp</file>
+        <file>crest_witch_bind_air.webp</file>
+        <file>crest_architect_bind_ground.webp</file>
+        <file>crest_architect_bind_air.webp</file>
+        <file>crest_shaman_bind_ground.webp</file>
+        <file>crest_shaman_bind_air.webp</file>
+    </qresource>
+    <qresource prefix="/img">
+        <file>icon.png</file>
+    </qresource>
+    <qresource prefix="/audio">
+        <file alias="bell_deep.wav">audio/bell_deep.wav</file>
+        <file alias="game/Garama_beast_01.wav">audio/game/Garama_beast_01.wav</file>
+        <file alias="game/Garama_beast_02.wav">audio/game/Garama_beast_02.wav</file>
+        <file alias="game/Garama_beast_03.wav">audio/game/Garama_beast_03.wav</file>
+        <file alias="game/Garama_beast_04.wav">audio/game/Garama_beast_04.wav</file>
+        <file alias="game/Garama_beast_05.wav">audio/game/Garama_beast_05.wav</file>
+        <file alias="game/a1.wav">audio/game/a1.wav</file>
+        <file alias="game/a10.wav">audio/game/a10.wav</file>
+        <file alias="game/a11.wav">audio/game/a11.wav</file>
+        <file alias="game/a12.wav">audio/game/a12.wav</file>
+        <file alias="game/a13.wav">audio/game/a13.wav</file>
+        <file alias="game/a14.wav">audio/game/a14.wav</file>
+        <file alias="game/a15.wav">audio/game/a15.wav</file>
+        <file alias="game/a16.wav">audio/game/a16.wav</file>
+        <file alias="game/a17.wav">audio/game/a17.wav</file>
+        <file alias="game/a18.wav">audio/game/a18.wav</file>
+        <file alias="game/a19.wav">audio/game/a19.wav</file>
+        <file alias="game/a2.wav">audio/game/a2.wav</file>
+        <file alias="game/a20.wav">audio/game/a20.wav</file>
+        <file alias="game/a21.wav">audio/game/a21.wav</file>
+        <file alias="game/a22.wav">audio/game/a22.wav</file>
+        <file alias="game/a23.wav">audio/game/a23.wav</file>
+        <file alias="game/a24.wav">audio/game/a24.wav</file>
+        <file alias="game/a3.wav">audio/game/a3.wav</file>
+        <file alias="game/a4.wav">audio/game/a4.wav</file>
+        <file alias="game/a5.wav">audio/game/a5.wav</file>
+        <file alias="game/a6.wav">audio/game/a6.wav</file>
+        <file alias="game/a7.wav">audio/game/a7.wav</file>
+        <file alias="game/a8.wav">audio/game/a8.wav</file>
+        <file alias="game/a9.wav">audio/game/a9.wav</file>
+        <file alias="game/bind1.wav">audio/game/bind1.wav</file>
+        <file alias="game/bind2.wav">audio/game/bind2.wav</file>
+        <file alias="game/bind3.wav">audio/game/bind3.wav</file>
+        <file alias="game/bind4.wav">audio/game/bind4.wav</file>
+        <file alias="game/g1.wav">audio/game/g1.wav</file>
+        <file alias="game/g10.wav">audio/game/g10.wav</file>
+        <file alias="game/g11.wav">audio/game/g11.wav</file>
+        <file alias="game/g12.wav">audio/game/g12.wav</file>
+        <file alias="game/g13.wav">audio/game/g13.wav</file>
+        <file alias="game/g14.wav">audio/game/g14.wav</file>
+        <file alias="game/g15.wav">audio/game/g15.wav</file>
+        <file alias="game/g16.wav">audio/game/g16.wav</file>
+        <file alias="game/g17.wav">audio/game/g17.wav</file>
+        <file alias="game/g18.wav">audio/game/g18.wav</file>
+        <file alias="game/g19.wav">audio/game/g19.wav</file>
+        <file alias="game/g2.wav">audio/game/g2.wav</file>
+        <file alias="game/g20.wav">audio/game/g20.wav</file>
+        <file alias="game/g21.wav">audio/game/g21.wav</file>
+        <file alias="game/g22.wav">audio/game/g22.wav</file>
+        <file alias="game/g23.wav">audio/game/g23.wav</file>
+        <file alias="game/g24.wav">audio/game/g24.wav</file>
+        <file alias="game/g25.wav">audio/game/g25.wav</file>
+        <file alias="game/g26.wav">audio/game/g26.wav</file>
+        <file alias="game/g27.wav">audio/game/g27.wav</file>
+        <file alias="game/g28.wav">audio/game/g28.wav</file>
+        <file alias="game/g29.wav">audio/game/g29.wav</file>
+        <file alias="game/g3.wav">audio/game/g3.wav</file>
+        <file alias="game/g30.wav">audio/game/g30.wav</file>
+        <file alias="game/g4.wav">audio/game/g4.wav</file>
+        <file alias="game/g5.wav">audio/game/g5.wav</file>
+        <file alias="game/g6.wav">audio/game/g6.wav</file>
+        <file alias="game/g7.wav">audio/game/g7.wav</file>
+        <file alias="game/g8.wav">audio/game/g8.wav</file>
+        <file alias="game/g9.wav">audio/game/g9.wav</file>
+        <file alias="game/hero_dash.wav">audio/game/hero_dash.wav</file>
+        <file alias="game/hero_nail_art_charge_complete.wav">audio/game/hero_nail_art_charge_complete.wav</file>
+        <file alias="game/hero_nail_art_charge_initiate.wav">audio/game/hero_nail_art_charge_initiate.wav</file>
+        <file alias="game/hero_nail_art_charge_loop.wav">audio/game/hero_nail_art_charge_loop.wav</file>
+        <file alias="game/hornet_architect_charge_attack.wav">audio/game/hornet_architect_charge_attack.wav</file>
+        <file alias="game/hornet_architect_charge_attack_grounded_start.wav">audio/game/hornet_architect_charge_attack_grounded_start.wav</file>
+        <file alias="game/hornet_architect_charge_attack_in_air_start.wav">audio/game/hornet_architect_charge_attack_in_air_start.wav</file>
+        <file alias="game/hornet_architect_charge_attack_slashes_long.wav">audio/game/hornet_architect_charge_attack_slashes_long.wav</file>
+        <file alias="game/hornet_architect_charge_attack_slashes_short.wav">audio/game/hornet_architect_charge_attack_slashes_short.wav</file>
+        <file alias="game/hornet_architect_charge_prep_long.wav">audio/game/hornet_architect_charge_prep_long.wav</file>
+        <file alias="game/hornet_architect_charge_prep_short.wav">audio/game/hornet_architect_charge_prep_short.wav</file>
+        <file alias="game/hornet_architect_stab_1.wav">audio/game/hornet_architect_stab_1.wav</file>
+        <file alias="game/hornet_architect_stab_2.wav">audio/game/hornet_architect_stab_2.wav</file>
+        <file alias="game/hornet_architect_stab_3.wav">audio/game/hornet_architect_stab_3.wav</file>
+        <file alias="game/hornet_architect_stab_4.wav">audio/game/hornet_architect_stab_4.wav</file>
+        <file alias="game/hornet_beast_claw_1.wav">audio/game/hornet_beast_claw_1.wav</file>
+        <file alias="game/hornet_beast_claw_2.wav">audio/game/hornet_beast_claw_2.wav</file>
+        <file alias="game/hornet_beast_claw_3.wav">audio/game/hornet_beast_claw_3.wav</file>
+        <file alias="game/hornet_beast_claw_4.wav">audio/game/hornet_beast_claw_4.wav</file>
+        <file alias="game/hornet_beast_dash_attack_foley.wav">audio/game/hornet_beast_dash_attack_foley.wav</file>
+        <file alias="game/hornet_beast_dash_attack_sword.wav">audio/game/hornet_beast_dash_attack_sword.wav</file>
+        <file alias="game/hornet_bind_loop.wav">audio/game/hornet_bind_loop.wav</file>
+        <file alias="game/hornet_bind_pt_1.wav">audio/game/hornet_bind_pt_1.wav</file>
+        <file alias="game/hornet_bind_pt_2.wav">audio/game/hornet_bind_pt_2.wav</file>
+        <file alias="game/hornet_cloak_swish_for_umbrella_quest_fin.wav">audio/game/hornet_cloak_swish_for_umbrella_quest_fin.wav</file>
+        <file alias="game/hornet_double_jump.wav">audio/game/hornet_double_jump.wav</file>
+        <file alias="game/hornet_hunter_needleart_slash_1.wav">audio/game/hornet_hunter_needleart_slash_1.wav</file>
+        <file alias="game/hornet_hunter_needleart_slash_2.wav">audio/game/hornet_hunter_needleart_slash_2.wav</file>
+        <file alias="game/hornet_jump_nogap.wav">audio/game/hornet_jump_nogap.wav</file>
+        <file alias="game/hornet_jump_ss.wav">audio/game/hornet_jump_ss.wav</file>
+        <file alias="game/hornet_land_hard_new.wav">audio/game/hornet_land_hard_new.wav</file>
+        <file alias="game/hornet_land_hard_surface.wav">audio/game/hornet_land_hard_surface.wav</file>
+        <file alias="game/hornet_needle_art_release_burst.wav">audio/game/hornet_needle_art_release_burst.wav</file>
+        <file alias="game/hornet_needle_dash.wav">audio/game/hornet_needle_dash.wav</file>
+        <file alias="game/hornet_new_kickoff.wav">audio/game/hornet_new_kickoff.wav</file>
+        <file alias="game/hornet_parry_prepare.wav">audio/game/hornet_parry_prepare.wav</file>
+        <file alias="game/hornet_reaper_dash_attack.wav">audio/game/hornet_reaper_dash_attack.wav</file>
+        <file alias="game/hornet_reaper_dash_scrape.wav">audio/game/hornet_reaper_dash_scrape.wav</file>
+        <file alias="game/hornet_reaper_down_slash.wav">audio/game/hornet_reaper_down_slash.wav</file>
+        <file alias="game/hornet_reaper_nailart_start_on_flash.wav">audio/game/hornet_reaper_nailart_start_on_flash.wav</file>
+        <file alias="game/hornet_reaper_needle_art.wav">audio/game/hornet_reaper_needle_art.wav</file>
+        <file alias="game/hornet_reaper_slash_1.wav">audio/game/hornet_reaper_slash_1.wav</file>
+        <file alias="game/hornet_reaper_slash_2.wav">audio/game/hornet_reaper_slash_2.wav</file>
+        <file alias="game/hornet_reaper_slash_3_upslash_maybe.wav">audio/game/hornet_reaper_slash_3_upslash_maybe.wav</file>
+        <file alias="game/hornet_run_start_1.wav">audio/game/hornet_run_start_1.wav</file>
+        <file alias="game/hornet_run_start_2.wav">audio/game/hornet_run_start_2.wav</file>
+        <file alias="game/hornet_run_start_3.wav">audio/game/hornet_run_start_3.wav</file>
+        <file alias="game/hornet_run_start_4.wav">audio/game/hornet_run_start_4.wav</file>
+        <file alias="game/hornet_run_start_5.wav">audio/game/hornet_run_start_5.wav</file>
+        <file alias="game/hornet_run_start_6.wav">audio/game/hornet_run_start_6.wav</file>
+        <file alias="game/hornet_shaman_needle_art.wav">audio/game/hornet_shaman_needle_art.wav</file>
+        <file alias="game/hornet_shaman_slash_alt_C_1.wav">audio/game/hornet_shaman_slash_alt_C_1.wav</file>
+        <file alias="game/hornet_shaman_slash_alt_C_2.wav">audio/game/hornet_shaman_slash_alt_C_2.wav</file>
+        <file alias="game/hornet_sword_1.wav">audio/game/hornet_sword_1.wav</file>
+        <file alias="game/hornet_sword_2.wav">audio/game/hornet_sword_2.wav</file>
+        <file alias="game/hornet_sword_3.wav">audio/game/hornet_sword_3.wav</file>
+        <file alias="game/hornet_sword_4.wav">audio/game/hornet_sword_4.wav</file>
+        <file alias="game/hornet_taunt.wav">audio/game/hornet_taunt.wav</file>
+        <file alias="game/hornet_taunt_silk.wav">audio/game/hornet_taunt_silk.wav</file>
+        <file alias="game/hornet_wall_jump_kickoff_1.wav">audio/game/hornet_wall_jump_kickoff_1.wav</file>
+        <file alias="game/hornet_wanderer_dash_sword_1.wav">audio/game/hornet_wanderer_dash_sword_1.wav</file>
+        <file alias="game/hornet_wanderer_dash_sword_2.wav">audio/game/hornet_wanderer_dash_sword_2.wav</file>
+        <file alias="game/hornet_wanderer_needle_art.wav">audio/game/hornet_wanderer_needle_art.wav</file>
+        <file alias="game/hornet_wanderer_sword_1.wav">audio/game/hornet_wanderer_sword_1.wav</file>
+        <file alias="game/hornet_wanderer_sword_2.wav">audio/game/hornet_wanderer_sword_2.wav</file>
+        <file alias="game/hornet_wanderer_sword_3.wav">audio/game/hornet_wanderer_sword_3.wav</file>
+        <file alias="game/hornet_wanderer_sword_4.wav">audio/game/hornet_wanderer_sword_4.wav</file>
+        <file alias="game/hornet_witch_downslash_contact.wav">audio/game/hornet_witch_downslash_contact.wav</file>
+        <file alias="game/hornet_witch_needle_art.wav">audio/game/hornet_witch_needle_art.wav</file>
+        <file alias="game/hornet_witch_slash_1.wav">audio/game/hornet_witch_slash_1.wav</file>
+        <file alias="game/hornet_witch_slash_2.wav">audio/game/hornet_witch_slash_2.wav</file>
+        <file alias="game/hornet_witch_slash_3.wav">audio/game/hornet_witch_slash_3.wav</file>
+        <file alias="game/hornet_witch_slash_4.wav">audio/game/hornet_witch_slash_4.wav</file>
+        <file alias="game/hornet_witch_vine_burst_separate_burst.wav">audio/game/hornet_witch_vine_burst_separate_burst.wav</file>
+        <file alias="game/sword_5.wav">audio/game/sword_5.wav</file>
+        <file alias="game/sword_terrain_temp.wav">audio/game/sword_terrain_temp.wav</file>
+        <file alias="game/t1.wav">audio/game/t1.wav</file>
+        <file alias="game/t2.wav">audio/game/t2.wav</file>
+        <file alias="game/t3.wav">audio/game/t3.wav</file>
+        <file alias="game/t4.wav">audio/game/t4.wav</file>
+    </qresource>
+</RCC>
