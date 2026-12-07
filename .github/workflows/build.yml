@@ -1,6 +1,7 @@
 # Builds the macOS DMG and the Windows zip on GitHub's machines.
-# The macOS build runs on macOS 15, so every bundled library targets
-# macOS 15 or earlier and the app runs on macOS 15, 26 and later.
+# The macOS build uses Qt's official universal libraries (macOS 12+) and
+# the official SDL2.framework, so the app runs on Apple Silicon and Intel
+# Macs from macOS 12 on, including macOS 26.
 name: Build
 
 on:
@@ -16,18 +17,40 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      - name: Install Qt and SDL2
-        run: brew install qt sdl2
-      - name: Build and package
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          host: mac
+          target: desktop
+          arch: clang_64
+          modules: qtimageformats qtmultimedia
+          cache: true
+      - name: SDL2 (gamepad)
+        run: |
+          v=2.32.8
+          curl -sSfL -o sdl2.dmg "https://github.com/libsdl-org/SDL/releases/download/release-$v/SDL2-$v.dmg"
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/sdl2mnt" sdl2.dmg
+          mkdir -p "$RUNNER_TEMP/sdl2"
+          cp -R "$RUNNER_TEMP/sdl2mnt/SDL2.framework" "$RUNNER_TEMP/sdl2/"
+          hdiutil detach "$RUNNER_TEMP/sdl2mnt"
+          echo "SDL2_FRAMEWORK_DIR=$RUNNER_TEMP/sdl2" >> "$GITHUB_ENV"
+      - name: Build and package (universal)
+        env:
+          QMAKE: qmake
+          MACDEPLOYQT: macdeployqt
+          HORNET_UNIVERSAL: '1'
         run: sh tools/package_macos.sh
-      - name: Check minimum macOS of every bundled binary
+      - name: Check minimum macOS and architectures of every bundled binary
         run: |
           bad=$(find dist/Hornet.app/Contents -type f -print0 | xargs -0 file | awk -F: '/Mach-O/{print $1}' |
                 while read -r f; do
                   m=$(otool -l "$f" | awk '/LC_BUILD_VERSION/{b=1} b&&/minos/{print $2; exit}')
-                  [ "${m%%.*}" -gt 15 ] && echo "$m $f"
+                  [ -n "$m" ] && [ "${m%%.*}" -gt 15 ] && echo "minos $m: $f"
+                  lipo -archs "$f" | grep -q x86_64 || echo "no x86_64: $f"
+                  lipo -archs "$f" | grep -q arm64 || echo "no arm64: $f"
                 done || true)
-          if [ -n "$bad" ]; then echo "needs a newer macOS than 15:"; echo "$bad"; exit 1; fi
+          if [ -n "$bad" ]; then echo "$bad"; exit 1; fi
+          echo "every binary: universal, macOS <= 15"
       - uses: actions/upload-artifact@v4
         with:
           name: Hornet-macos

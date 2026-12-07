@@ -16,10 +16,14 @@ cd "$(dirname "$0")/.."
 ROOT=$(pwd)
 VERSION=$(sed -n 's/^VERSION *= *//p' Hornet.pro)
 JOBS=$(sysctl -n hw.ncpu)
+# Homebrew Qt by default; release builds pass Qt's official tools instead
+# (QMAKE=qmake MACDEPLOYQT=macdeployqt) and SDL2_FRAMEWORK_DIR.
+QMAKE=${QMAKE:-qmake6}
+MACDEPLOYQT=${MACDEPLOYQT:-macdeployqt6}
 
 # Out-of-source build in build/ (objects, moc and Makefile stay out of the tree).
 mkdir -p build
-(cd build && qmake6 ../Hornet.pro CONFIG+=release)
+(cd build && "$QMAKE" ../Hornet.pro CONFIG+=release)
 # qmake's Info.plist rule never refreshes an existing file: regenerate it so
 # the bundle identifier and version from Hornet.pro are used.
 rm -f build/Hornet.app/Contents/Info.plist
@@ -37,7 +41,16 @@ mkdir -p "$DIST"
 [ -d "$APP" ] && mv "$APP" "$DIST/Hornet.app.previous.$$" && rm -rf "$DIST/Hornet.app.previous.$$"
 cp -R build/Hornet.app "$APP"
 
-macdeployqt6 "$APP" -always-overwrite -verbose=1 -libpath=/opt/homebrew/lib
+if [ -n "${SDL2_FRAMEWORK_DIR:-}" ]; then
+    mkdir -p "$APP/Contents/Frameworks"
+    cp -R "$SDL2_FRAMEWORK_DIR/SDL2.framework" "$APP/Contents/Frameworks/"
+    rm -rf "$APP/Contents/Frameworks/SDL2.framework/Headers" "$APP/Contents/Frameworks/SDL2.framework/Versions/A/Headers"
+fi
+if [ "$QMAKE" = qmake6 ] && [ -d /opt/homebrew/lib ]; then   # Homebrew Qt
+    "$MACDEPLOYQT" "$APP" -always-overwrite -verbose=1 -libpath=/opt/homebrew/lib
+else
+    "$MACDEPLOYQT" "$APP" -always-overwrite -verbose=1
+fi
 
 # Plugins macdeployqt copies by default that Hornet never uses (virtual
 # keyboard, PDF/SVG images, TLS, network information).  Some need Qt modules
@@ -140,7 +153,7 @@ sign
 # headless, so Qt's offscreen platform plugin is put into the bundle for the
 # test only (rpaths fixed and signed like the rest), then removed again.
 OFF="$APP/Contents/PlugIns/platforms/libqoffscreen.dylib"
-cp "$(cd -P /opt/homebrew/share/qt/plugins/platforms && pwd)/libqoffscreen.dylib" "$OFF"
+cp "$(cd -P "$("$QMAKE" -query QT_INSTALL_PLUGINS)/platforms" && pwd)/libqoffscreen.dylib" "$OFF"
 chmod u+w "$OFF"
 otool -l "$OFF" | awk '/LC_RPATH/{r=1} r&&/ path /{print $2; r=0}' | while read -r rp; do
     install_name_tool -delete_rpath "$rp" "$OFF" 2>/dev/null || true

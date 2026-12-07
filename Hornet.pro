@@ -37,8 +37,21 @@ macx {
     OBJECTIVE_SOURCES += src/windowlevel_mac.mm
     HEADERS += src/windowlevel_mac.h
     DEFINES += HORNET_HAS_SDL2
-    INCLUDEPATH += /opt/homebrew/include
-    LIBS += -L/opt/homebrew/lib -lSDL2
+    # SDL2: the official SDL2.framework when SDL2_FRAMEWORK_DIR names the
+    # folder that holds it (release builds), otherwise Homebrew's dylib.
+    SDL2_FRAMEWORK_DIR = $$(SDL2_FRAMEWORK_DIR)
+    isEmpty(SDL2_FRAMEWORK_DIR) {
+        INCLUDEPATH += /opt/homebrew/include
+        LIBS += -L/opt/homebrew/lib -lSDL2
+    } else {
+        QMAKE_CXXFLAGS += -F$$SDL2_FRAMEWORK_DIR
+        LIBS += -F$$SDL2_FRAMEWORK_DIR -framework SDL2
+    }
+    QMAKE_RPATHDIR += @executable_path/../Frameworks
+    # Release builds with Qt's official (universal) libraries: one app for
+    # Apple Silicon and Intel, running back to Qt's minimum macOS.
+    HORNET_UNIVERSAL = $$(HORNET_UNIVERSAL)
+    !isEmpty(HORNET_UNIVERSAL): QMAKE_APPLE_DEVICE_ARCHS = x86_64 arm64
     # Window frames Hornet can climb (CGWindowListCopyWindowInfo).
     LIBS += -framework CoreGraphics -framework CoreFoundation
     # Newer Apple clang no longer predeclares __yield used by QtCore's
