@@ -34,7 +34,13 @@
 #include"heromotion.h"
 #include"gameaudio.h"
 #ifdef HORNET_HAS_SDL2
-#include <SDL2/SDL.h>
+// Qt owns main(); SDL must not rename it to SDL_main (Windows).
+#define SDL_MAIN_HANDLED
+#if __has_include(<SDL2/SDL.h>)
+#include <SDL2/SDL.h>      // Homebrew, vcpkg
+#else
+#include <SDL.h>           // SDL2 development package for Visual C++
+#endif
 #endif
 QT_BEGIN_NAMESPACE
 namespace Ui {

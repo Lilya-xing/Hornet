@@ -89,6 +89,7 @@ Widget::Widget(QWidget *parent)
     // SDL would otherwise turn SIGINT/SIGTERM into an SDL_QUIT event nobody
     // reads, so `kill` / a system shutdown could not stop the app.
     SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");
+    SDL_SetMainReady();
     if (SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER | SDL_INIT_JOYSTICK) == 0) {
         for (int i = 0; i < SDL_NumJoysticks(); ++i) {
             if (SDL_IsGameController(i)) {

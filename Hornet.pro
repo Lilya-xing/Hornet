@@ -8,8 +8,23 @@ CONFIG += c++17
 # game-derived sprites, sounds and data in assets/ (see assets/res.qrc).
 INCLUDEPATH += $$PWD/src $$PWD/src/states
 
-# The Windows resource script is only valid for Windows builds.
-win32:RC_FILE = assets/icon.rc
+win32 {
+    # Explorer / taskbar icon (qmake writes the resource script).
+    RC_ICONS = assets/icon.ico
+    QMAKE_TARGET_DESCRIPTION = Hornet
+    # Window climbing: EnumWindows + DWM frame bounds.
+    LIBS += -luser32 -ldwmapi
+    # Sources are UTF-8 (Chinese menu text).
+    msvc: QMAKE_CXXFLAGS += /utf-8
+    # Gamepad support: point SDL2_DIR at the SDL2 development package for
+    # Visual C++ (include/ and lib/x64/), e.g. SDL2-devel-2.x-VC.zip.
+    SDL2_DIR = $$(SDL2_DIR)
+    !isEmpty(SDL2_DIR) {
+        DEFINES += HORNET_HAS_SDL2
+        INCLUDEPATH += $$SDL2_DIR/include
+        LIBS += -L$$SDL2_DIR/lib/x64 -lSDL2
+    }
+}
 
 # Finder and Dock use the bundle icon even before the application starts.
 macx:ICON = assets/icon.icns
@@ -108,5 +123,3 @@ else: unix:!android: target.path = /opt/$${TARGET}/bin
 
 RESOURCES += \
     assets/res.qrc
-
-win32:DISTFILES += assets/icon.rc

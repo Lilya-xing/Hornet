@@ -10,6 +10,13 @@
 #include <CoreGraphics/CoreGraphics.h>
 #include <unistd.h>
 #endif
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <dwmapi.h>
+#endif
 
 namespace {
 
@@ -56,6 +63,62 @@ QVector<WindowBox> visibleWindows()
                                                bounds.size.width, bounds.size.height)});
     }
     CFRelease(list);
+#elif defined(Q_OS_WIN)
+    // EnumWindows walks top-level windows front to back, like the macOS
+    // list.  Only ordinary application windows count: visible, not
+    // minimised, not cloaked (other virtual desktops, suspended UWP apps),
+    // not tool windows, topmost overlays or click-through layers, and not
+    // the desktop or taskbar.
+    struct Collect { QVector<WindowBox> *out; DWORD self; };
+    Collect collect{&result, GetCurrentProcessId()};
+    EnumWindows([](HWND hwnd, LPARAM param) -> BOOL {
+        auto *c = reinterpret_cast<Collect *>(param);
+        if (!IsWindowVisible(hwnd) || IsIconic(hwnd))
+            return TRUE;
+        DWORD pid = 0;
+        GetWindowThreadProcessId(hwnd, &pid);
+        if (pid == c->self)
+            return TRUE;
+        const LONG_PTR ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+        if ((ex & WS_EX_TOOLWINDOW) || (ex & WS_EX_TOPMOST) || (ex & WS_EX_TRANSPARENT) ||
+            (ex & WS_EX_NOACTIVATE))
+            return TRUE;
+        if (GetAncestor(hwnd, GA_ROOTOWNER) != hwnd && !(ex & WS_EX_APPWINDOW))
+            return TRUE;   // owned popups (menus, tooltips, dialogs' shadows)
+        DWORD cloaked = 0;
+        if (SUCCEEDED(DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, &cloaked, sizeof cloaked)) && cloaked)
+            return TRUE;
+        wchar_t cls[64] = {};
+        GetClassNameW(hwnd, cls, 64);
+        const QString className = QString::fromWCharArray(cls);
+        if (className == QLatin1String("Progman") || className == QLatin1String("WorkerW") ||
+            className == QLatin1String("Shell_TrayWnd") || className == QLatin1String("Shell_SecondaryTrayWnd"))
+            return TRUE;
+        // The visible frame, without the invisible resize borders.
+        RECT r;
+        if (FAILED(DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, &r, sizeof r)) &&
+            !GetWindowRect(hwnd, &r))
+            return TRUE;
+        // Physical pixels -> Qt's device-independent coordinates: a screen
+        // keeps its native top-left and scales its extent by its own ratio.
+        const QPoint centre((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+        QScreen *screen = QGuiApplication::primaryScreen();
+        for (QScreen *s : QGuiApplication::screens()) {
+            const QRect g = s->geometry();
+            if (QRect(g.topLeft(), g.size() * s->devicePixelRatio()).contains(centre)) {
+                screen = s;
+                break;
+            }
+        }
+        const QPointF origin = screen->geometry().topLeft();
+        const double dpr = screen->devicePixelRatio();
+        const QRectF rect(origin + (QPointF(r.left, r.top) - origin) / dpr,
+                          QSizeF(r.right - r.left, r.bottom - r.top) / dpr);
+        if (rect.width() < 120 || rect.height() < 60)
+            return TRUE;
+        c->out->append({quint32(reinterpret_cast<quintptr>(hwnd)), rect});
+        return TRUE;
+    }, reinterpret_cast<LPARAM>(&collect));
 #endif
     return result;
 }
