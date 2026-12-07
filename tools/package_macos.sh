@@ -32,7 +32,7 @@ make -C build -j"$JOBS"
 # Every Mach-O file in a bundle (framework binaries are not marked +x).
 machos() {
     find "$1/Contents" -type f -print0 | xargs -0 file 2>/dev/null |
-        awk -F: '/Mach-O/ {print $1}'
+        awk -F: '/Mach-O/ && $1 !~ /\(for architecture/ {print $1}' | sort -u
 }
 
 DIST="$ROOT/dist"
@@ -166,7 +166,7 @@ for d in $(otool -L "$OFF" | awk 'NR>1 && /\/opt\/homebrew/ {print $1}'); do
 done
 codesign --force --sign - "$OFF"
 LOG="$DIST/launch-test.log"
-QT_QPA_PLATFORM=offscreen DYLD_PRINT_LIBRARIES=1 "$APP/Contents/MacOS/Hornet" >"$LOG" 2>&1 &
+QT_QPA_PLATFORM=offscreen QT_DEBUG_PLUGINS=1 DYLD_PRINT_LIBRARIES=1 "$APP/Contents/MacOS/Hornet" >"$LOG" 2>&1 &
 PID=$!
 sleep 6
 ALIVE=0
@@ -191,8 +191,12 @@ if grep -q "/opt/homebrew\|/usr/local" "$LOG"; then
     grep "/opt/homebrew\|/usr/local" "$LOG" | head -5 >&2
     exit 1
 fi
-grep -q "PlugIns/imageformats/libqwebp.dylib" "$LOG" ||
-    { echo "error: the WebP image plugin was not loaded" >&2; exit 1; }
+grep -q "PlugIns/imageformats/libqwebp.dylib" "$LOG" || {
+    echo "error: the WebP image plugin was not loaded" >&2
+    ls "$APP/Contents/PlugIns/imageformats" >&2 || true
+    grep -i "webp\|imageformats\|qt.core.plugin\|warning\|error" "$LOG" | grep -v "^dyld\[" | tail -20 >&2 || true
+    exit 1
+}
 rm -f "$LOG"
 echo "launch test passed (WebP plugin loaded, nothing from Homebrew)"
 

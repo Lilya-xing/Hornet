@@ -42,7 +42,7 @@ jobs:
         run: sh tools/package_macos.sh
       - name: Check minimum macOS and architectures of every bundled binary
         run: |
-          bad=$(find dist/Hornet.app/Contents -type f -print0 | xargs -0 file | awk -F: '/Mach-O/{print $1}' |
+          bad=$(find dist/Hornet.app/Contents -type f -print0 | xargs -0 file | awk -F: '/Mach-O/ && $1 !~ /\(for architecture/ {print $1}' | sort -u |
                 while read -r f; do
                   m=$(otool -l "$f" | awk '/LC_BUILD_VERSION/{b=1} b&&/minos/{print $2; exit}')
                   [ -n "$m" ] && [ "${m%%.*}" -gt 15 ] && echo "minos $m: $f"
