@@ -15,7 +15,7 @@
 - 通用“飞针牵引冲刺”使用源文件的 `Harpoon` 射针、牵引冲刺、接回动作，所有纹章共用；野兽的 `NeedleArt Dash` 是另一种纹章专属突进。
 - 下劈是否带位移按源文件的纹章配置处理：猎手、漫游者、野兽、巫妪、萨满带下劈推进；收割者和建筑师保留原地下劈。
 
-动画映射可在 `crest-manifest.json` 与 `tools/build_pet_sprites.py` 中追溯；通用飞针素材由 `Harpoon` 源动画重新合成，下劈使用源 `DownSpike` 本体帧。状态切换仍由同一套攻击状态处理。
+动画映射可在 `assets/crest-manifest.json` 与 `tools/build_pet_sprites.py` 中追溯；通用飞针素材由 `Harpoon` 源动画重新合成，下劈使用源 `DownSpike` 本体帧。状态切换仍由同一套攻击状态处理。
 
 ## 源文件功能对照
 

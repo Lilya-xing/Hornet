@@ -11,19 +11,20 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / 'assets'   # generated sprites, sounds and data (assets/res.qrc)
 SIZE = 512
 
 
 def main():
-    frame = Image.open(ROOT / 'idle.webp').convert('RGBA')
+    frame = Image.open(ASSETS / 'idle.webp').convert('RGBA')
     box = frame.getbbox()
     sprite = frame.crop(box)
     scale = (SIZE * 0.86) / max(sprite.size)
     sprite = sprite.resize((round(sprite.width * scale), round(sprite.height * scale)), Image.LANCZOS)
     icon = Image.new('RGBA', (SIZE, SIZE))
     icon.alpha_composite(sprite, ((SIZE - sprite.width) // 2, (SIZE - sprite.height) // 2))
-    icon.save(ROOT / 'icon.png')
-    print('wrote', ROOT / 'icon.png')
+    icon.save(ASSETS / 'icon.png')
+    print('wrote', ASSETS / 'icon.png')
 
 
 if __name__ == '__main__':

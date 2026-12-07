@@ -8,6 +8,7 @@ from PIL import Image
 from functools import lru_cache
 
 ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / 'assets'   # generated sprites, sounds and data (assets/res.qrc)
 DATA = Path.home() / 'Library/Application Support/Steam/steamapps/common/Hollow Knight Silksong/Hollow Knight Silksong.app/Contents/Resources/Data/StreamingAssets/aa/StandaloneOSX'
 CANVAS=(640,560); ORIGIN=(320,280)
 
@@ -324,6 +325,6 @@ class Renderer:
 
 if __name__=='__main__':
     import argparse
-    p=argparse.ArgumentParser();p.add_argument('--game-data',type=Path,default=DATA);p.add_argument('--output',type=Path,default=ROOT)
+    p=argparse.ArgumentParser();p.add_argument('--game-data',type=Path,default=DATA);p.add_argument('--output',type=Path,default=ASSETS)
     p.add_argument('--profile',choices=PROFILES)
     a=p.parse_args();Renderer(a.game_data).build(a.output,a.profile)

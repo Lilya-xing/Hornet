@@ -20,22 +20,22 @@ dist/
 *.app/
 *.dSYM/
 
-# Game-derived assets: only what the app bundles (res.qrc) plus the bundle
+# Game-derived assets: only what the app bundles (assets/res.qrc) plus the bundle
 # icon are committed, so a checkout builds without the game.  Raw extracts,
 # the game install itself and unused loose sounds stay local.
 # (tools/build_assets.sh regenerates all of them from Silksong.)
-*.gif
-audio/*
-!audio/game/
-!audio/bell_deep.wav
+assets/*.gif
+assets/audio/*
+!assets/audio/game/
+!assets/audio/bell_deep.wav
 extracted/
 game_data/
-crest-manifest.json
-home-scene.json
-parry-bind.json
-sprite-build.json
-icon-*.png
-icon.rc
+assets/crest-manifest.json
+assets/home-scene.json
+assets/parry-bind.json
+assets/sprite-build.json
+assets/icon-*.png
+assets/icon.rc
 
 # Python
 __pycache__/
@@ -49,6 +49,3 @@ backup/
 # macOS metadata
 .DS_Store
 
-# replaced by wall.webp
-lwall.webp
-rwall.webp

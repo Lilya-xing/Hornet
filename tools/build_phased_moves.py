@@ -46,6 +46,7 @@ import build_crest_sets as bc          # noqa: E402  tk2d renderer, same canvas/
 import build_game_audio as ga          # noqa: E402  prefab / FSM access
 
 ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / 'assets'   # generated sprites, sounds and data (assets/res.qrc)
 CANVAS, ORIGIN = bc.CANVAS, bc.ORIGIN
 PPU = 64.0                              # hero tk2d texel = 1/64 unit
 LIBS = bc.PROFILES                      # crest -> tk2d library name
@@ -513,7 +514,7 @@ class Moves:
 
 # ---------------------------------------------------------------------------
 def build(m: Moves, out: Path):
-    actions = json.loads((ROOT / 'crest-actions.json').read_text())['actions']
+    actions = json.loads((ASSETS / 'crest-actions.json').read_text())['actions']
     timelines = {}
 
     def compose_frame(f, e, width):
@@ -611,7 +612,7 @@ def build(m: Moves, out: Path):
         s.add('land', *m.frames(m.clip(crest, 'Downspike Recovery Land')))
         t = s.save(out / f'crest_{crest}_attack_down.webp')
         t.update(steps=steps, tail={'air': 'recovery', 'ground': 'land'},
-                 land_root_ms=1000 * json.loads((ROOT / 'crest-actions.json').read_text())
+                 land_root_ms=1000 * json.loads((ASSETS / 'crest-actions.json').read_text())
                  ['hero']['DOWNSPIKE_LAND_RECOVERY_TIME'])
         timelines[f'crest_{crest}_attack_down.webp'] = t
 
@@ -1091,6 +1092,6 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--game-data', type=Path,
                     default=ROOT / 'game_data/StreamingAssets/aa/StandaloneOSX')
-    ap.add_argument('--output', type=Path, default=ROOT)
+    ap.add_argument('--output', type=Path, default=ASSETS)
     a = ap.parse_args()
     build(Moves(a.game_data), a.output)

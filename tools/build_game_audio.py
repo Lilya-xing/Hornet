@@ -48,6 +48,7 @@ from pathlib import Path
 import UnityPy
 
 ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / 'assets'   # generated sprites, sounds and data (assets/res.qrc)
 STEAM = (Path.home() / 'Library/Application Support/Steam/steamapps/common/'
          'Hollow Knight Silksong/Hollow Knight Silksong.app/Contents/Resources/Data')
 UNITY_VERSION = '6000.0.50f1'
@@ -858,7 +859,7 @@ def main():
     if not default.exists():
         default = STEAM / 'StreamingAssets/aa/StandaloneOSX'
     p.add_argument('--game-data', type=Path, default=default)
-    p.add_argument('--output', type=Path, default=ROOT)
+    p.add_argument('--output', type=Path, default=ASSETS)
     a = p.parse_args()
     audio = a.output / 'audio/game'
     audio.mkdir(parents=True, exist_ok=True)

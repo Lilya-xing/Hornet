@@ -4,19 +4,23 @@ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 CONFIG += c++17
 
+# Sources live in src/ (the state machine and its states in src/states/);
+# game-derived sprites, sounds and data in assets/ (see assets/res.qrc).
+INCLUDEPATH += $$PWD/src $$PWD/src/states
+
 # The Windows resource script is only valid for Windows builds.
-win32:RC_FILE = icon.rc
+win32:RC_FILE = assets/icon.rc
 
 # Finder and Dock use the bundle icon even before the application starts.
-macx:ICON = icon.icns
+macx:ICON = assets/icon.icns
 
 # Release identity (Info.plist: CFBundleIdentifier, CFBundleShortVersionString).
 VERSION = 1.0.0
 QMAKE_TARGET_BUNDLE_PREFIX = com.hornetprotector
 
 macx {
-    OBJECTIVE_SOURCES += windowlevel_mac.mm
-    HEADERS += windowlevel_mac.h
+    OBJECTIVE_SOURCES += src/windowlevel_mac.mm
+    HEADERS += src/windowlevel_mac.h
     DEFINES += HORNET_HAS_SDL2
     INCLUDEPATH += /opt/homebrew/include
     LIBS += -L/opt/homebrew/lib -lSDL2
@@ -24,7 +28,7 @@ macx {
     LIBS += -framework CoreGraphics -framework CoreFoundation
     # Newer Apple clang no longer predeclares __yield used by QtCore's
     # qyieldcpu.h on arm64; force-include arm_acle.h (see the header).
-    QMAKE_CXXFLAGS += -include $$PWD/qt_arm_yield_fix.h
+    QMAKE_CXXFLAGS += -include $$PWD/src/qt_arm_yield_fix.h
     # Homebrew Qt warns about SDKs newer than it was tested with.
     CONFIG += sdk_no_version_check
     # The macOS 26+ SDK no longer ships AGL.framework, but Qt's mkspec still
@@ -45,57 +49,57 @@ macx {
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
-    attackstate.cpp \
-    backstate.cpp \
-    dashstate.cpp \
-    defencestate.cpp \
-    duckstate.cpp \
-    gameaudio.cpp \
-    colorgrade.cpp \
-    heromotion.cpp \
-    idlestate.cpp \
-    inputsettings.cpp \
-    jumpstate.cpp \
-    lwalkstate.cpp \
-    lwallstate.cpp \
-    wallstate.cpp \
-    main.cpp \
-    motionconfig.cpp \
-    platformworld.cpp \
-    rwalkstate.cpp \
-    rwallstate.cpp \
-    state.cpp \
-    statemachine.cpp \
-    trayicon.cpp \
-    widget.cpp
+    src/states/attackstate.cpp \
+    src/states/backstate.cpp \
+    src/states/dashstate.cpp \
+    src/states/defencestate.cpp \
+    src/states/duckstate.cpp \
+    src/gameaudio.cpp \
+    src/colorgrade.cpp \
+    src/heromotion.cpp \
+    src/states/idlestate.cpp \
+    src/inputsettings.cpp \
+    src/states/jumpstate.cpp \
+    src/states/lwalkstate.cpp \
+    src/states/lwallstate.cpp \
+    src/states/wallstate.cpp \
+    src/main.cpp \
+    src/motionconfig.cpp \
+    src/platformworld.cpp \
+    src/states/rwalkstate.cpp \
+    src/states/rwallstate.cpp \
+    src/states/state.cpp \
+    src/states/statemachine.cpp \
+    src/trayicon.cpp \
+    src/widget.cpp
 
 HEADERS += \
-    attackstate.h \
-    backstate.h \
-    dashstate.h \
-    defencestate.h \
-    duckstate.h \
-    gameaudio.h \
-    colorgrade.h \
-    heromotion.h \
-    idlestate.h \
-    inputsettings.h \
-    jumpstate.h \
-    lwalkstate.h \
-    lwallstate.h \
-    wallstate.h \
-    motionconfig.h \
-    phasedtimeline.h \
-    platformworld.h \
-    rwalkstate.h \
-    rwallstate.h \
-    state.h \
-    statemachine.h \
-    trayicon.h \
-    widget.h
+    src/states/attackstate.h \
+    src/states/backstate.h \
+    src/states/dashstate.h \
+    src/states/defencestate.h \
+    src/states/duckstate.h \
+    src/gameaudio.h \
+    src/colorgrade.h \
+    src/heromotion.h \
+    src/states/idlestate.h \
+    src/inputsettings.h \
+    src/states/jumpstate.h \
+    src/states/lwalkstate.h \
+    src/states/lwallstate.h \
+    src/states/wallstate.h \
+    src/motionconfig.h \
+    src/phasedtimeline.h \
+    src/platformworld.h \
+    src/states/rwalkstate.h \
+    src/states/rwallstate.h \
+    src/states/state.h \
+    src/states/statemachine.h \
+    src/trayicon.h \
+    src/widget.h
 
 FORMS += \
-    widget.ui
+    src/widget.ui
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
@@ -103,6 +107,6 @@ else: unix:!android: target.path = /opt/$${TARGET}/bin
 !isEmpty(target.path): INSTALLS += target
 
 RESOURCES += \
-    res.qrc
+    assets/res.qrc
 
-win32:DISTFILES += icon.rc
+win32:DISTFILES += assets/icon.rc

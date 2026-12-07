@@ -13,14 +13,14 @@ import argparse
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_crest_sets import DATA, ROOT, Renderer, find_clip  # noqa: E402
+from build_crest_sets import ASSETS, DATA, ROOT, Renderer, find_clip  # noqa: E402
 
 
 def main():
     p = argparse.ArgumentParser()
     default = ROOT / 'game_data/StreamingAssets/aa/StandaloneOSX'
     p.add_argument('--game-data', type=Path, default=default if default.exists() else DATA)
-    p.add_argument('--output', type=Path, default=ROOT)
+    p.add_argument('--output', type=Path, default=ASSETS)
     a = p.parse_args()
     r = Renderer(a.game_data)
     idle = find_clip(r.libs['Knight'], ['idle'])

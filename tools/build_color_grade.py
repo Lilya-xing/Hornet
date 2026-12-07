@@ -36,6 +36,7 @@ import UnityPy
 
 UnityPy.config.FALLBACK_UNITY_VERSION = '6000.0.50f1'
 ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / 'assets'   # generated sprites, sounds and data (assets/res.qrc)
 
 # (scene bundle, menu label).  bone_01 is the default: grey ambient, no hero
 # saturation offset and a saturation close to the median of the game's scenes.
@@ -116,7 +117,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     default = ROOT / 'game_data/StreamingAssets/aa/StandaloneOSX'
     p.add_argument('--game-data', type=Path, default=default)
-    p.add_argument('--output', type=Path, default=ROOT / 'color-grade.json')
+    p.add_argument('--output', type=Path, default=ASSETS / 'color-grade.json')
     a = p.parse_args()
     scenes = a.game_data / 'scenes_scenes_scenes'
     presets = []

@@ -23,6 +23,7 @@ from pathlib import Path
 import UnityPy
 
 ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / 'assets'   # generated sprites, sounds and data (assets/res.qrc)
 DEFAULT_DATA = (Path.home() / 'Library/Application Support/Steam/steamapps/common'
                 / 'Hollow Knight Silksong/Hollow Knight Silksong.app/Contents'
                 / 'Resources/Data/StreamingAssets/aa/StandaloneOSX')
@@ -87,7 +88,7 @@ def script_name(obj):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--game-data', type=Path, default=DEFAULT_DATA)
-    parser.add_argument('--config', type=Path, default=ROOT / 'motion-config.json')
+    parser.add_argument('--config', type=Path, default=ASSETS / 'motion-config.json')
     args = parser.parse_args()
     UnityPy.config.FALLBACK_UNITY_VERSION = '6000.0.50f1'
 

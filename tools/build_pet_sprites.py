@@ -18,6 +18,7 @@ from PIL import Image, ImageDraw
 CANVAS = (640, 560)
 ORIGIN = (320, 280)
 ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / 'assets'   # generated sprites, sounds and data (assets/res.qrc)
 DEFAULT_DATA = (Path.home() / 'Library/Application Support/Steam/steamapps/common'
                 / 'Hollow Knight Silksong/Hollow Knight Silksong.app/Contents'
                 / 'Resources/Data/StreamingAssets/aa/StandaloneOSX')
@@ -202,7 +203,7 @@ class Builder:
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--game-data', type=Path, default=DEFAULT_DATA)
-    parser.add_argument('--output', type=Path, default=ROOT)
+    parser.add_argument('--output', type=Path, default=ASSETS)
     parser.add_argument('--jumps-only', action='store_true')
     args = parser.parse_args()
     builder=Builder(args.game_data)

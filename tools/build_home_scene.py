@@ -25,7 +25,7 @@ import UnityPy
 from PIL import Image
 
 from bellhome_scene import load_scene
-from build_crest_sets import DATA, ROOT, Renderer
+from build_crest_sets import ASSETS, DATA, ROOT, Renderer
 
 PX = 64.0              # screen px per world unit at the z = 0 plane (sprite scale)
 CAMERA_DISTANCE = 38.1 # game camera sits at z = -38.1 (perspective)
@@ -245,7 +245,7 @@ def build(aa, data_root, out_dir):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--data', type=Path, default=DATA, help='.../StreamingAssets/aa/StandaloneOSX')
-    parser.add_argument('--output', type=Path, default=ROOT)
+    parser.add_argument('--output', type=Path, default=ASSETS)
     args = parser.parse_args()
     data_root = args.data.parents[2]   # .../Data (globalgamemanagers for sorting layers)
     build(args.data, data_root, args.output)

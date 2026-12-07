@@ -15,10 +15,26 @@
 2. 编译并运行：
 
    ```sh
-   qmake6 Hornet.pro
+   mkdir -p build && cd build
+   qmake6 ../Hornet.pro
    make -j"$(sysctl -n hw.ncpu)"
    open Hornet.app
    ```
+
+   编译产物（目标文件、moc、Makefile、`Hornet.app`）都在 `build/` 中，不会混进源码目录。
+
+## 项目结构
+
+```
+Hornet.pro            qmake 工程
+src/                  C++ 源码：窗口与渲染（widget）、物理（heromotion、platformworld）、
+                      色彩（colorgrade）、音效（gameaudio）、键位、托盘、macOS 窗口层级
+src/states/           状态机（statemachine、state）与各动作状态（待机、走、跳、冲刺、攻击、攀墙……）
+assets/               从游戏生成的动画（*.webp）、数据（*.json）、音效（audio/）、图标；
+                      assets/res.qrc 列出编译进应用的全部资源
+tools/                素材生成脚本（Python，依赖见 tools/requirements.txt）与打包脚本
+tests/                冒烟测试与动作行为审计
+```
 
 ### （可选）从自己的游戏重新生成素材
 
@@ -27,11 +43,11 @@
 ```sh
 brew install python@3.13
 python3.13 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+.venv/bin/pip install -r tools/requirements.txt
 PYTHON=.venv/bin/python sh tools/build_assets.sh
 ```
 
-脚本依次生成音效与动作数据、各纹章动画、钟居、色彩预设、钟声和应用图标，最后检查 `res.qrc` 需要的文件是否全部存在。
+脚本依次生成音效与动作数据、各纹章动画、钟居、色彩预设、钟声和应用图标，全部写入 `assets/`，最后检查 `assets/res.qrc` 需要的文件是否全部存在。
 
 ## 操作
 
@@ -76,28 +92,28 @@ macOS 上 Hornet 会把桌面上其他应用的窗口当作平台：窗口顶边
 
 ### 调整与从游戏读取数值
 
-默认数值在 `motion-config.json`（编译进资源）。在应用配置目录放一份同名文件（macOS：`~/Library/Preferences/HornetProtector/Hornet/motion-config.json`）会覆盖内置值，无需重新编译。
-游戏数值、纹章动作程序和音效时间轴由下面的脚本从游戏读取，写入 `crest-actions.json` 并导出 `audio/game/*.wav`；挑战动画由第二个脚本渲染。游戏更新后重新运行，然后重新 `qmake6 && make`：
+默认数值在 `assets/motion-config.json`（编译进资源）。在应用配置目录放一份同名文件（macOS：`~/Library/Preferences/HornetProtector/Hornet/motion-config.json`）会覆盖内置值，无需重新编译。
+游戏数值、纹章动作程序和音效时间轴由下面的脚本从游戏读取，写入 `assets/crest-actions.json` 并导出 `assets/audio/game/*.wav`；挑战动画由第二个脚本渲染。游戏更新后重新运行，然后在 `build/` 中重新 `make`：
 
 ```sh
 python3 tools/build_game_audio.py   # 默认读取 game_data/StreamingAssets/aa/StandaloneOSX
 python3 tools/build_taunt.py
 python3 tools/build_parry_bind.py   # 格挡（地面/空中）与各纹章缚丝动画
-python3 tools/build_harpoon.py      # 飞针动画与 harpoon-timeline.json
+python3 tools/build_harpoon.py --output assets/harpoon_dash_common.webp  # 飞针动画与 harpoon-timeline.json
 python3 tools/build_color_grade.py  # 场景色彩预设 color-grade.json（需要 scenes_scenes_scenes 场景包）
 python3 tools/build_phased_moves.py # 冲刺/二段跳/下劈/冲刺攻击/蓄力斩的分段动画与 action-timelines.json
 ```
 
 `build_phased_moves.py` 生成的动画按游戏切换剪辑的方式分段播放（`action-timelines.json` 记录每段的帧、时长和循环起点）：下劈依次为 `DownSpike Antic`、循环的 `DownSpike`（直到动作结束或落地），之后在空中播放 `Downspike Recovery`、落地则播放 `Downspike Recovery Land` 并锁定 `DOWNSPIKE_LAND_RECOVERY_TIME`；冲刺攻击按 Sprint 状态机的 Attack Antic / Attack Dash / Attack Recovery 时间切换 `Dash Attack Antic`、`Dash Attack`（叠加 `DashStabEffect`）和 `Dash Attack Recover`；二段跳以 22 FPS 完整播放 `Double Jump`（丝翼 + 前翻）再接 `Fall`、`Land`；蓄力斩在 `Slash_Charged` 的第一个触发帧启用纹章的 ChargeSlash 对象，按其 Animator 的精灵关键帧、位置、缩放和 DisableAfterTime 绘制斩击光弧（画布按光弧宽度加宽）。
 
-`motion-config.json` 只保留桌面相关的数值（精灵尺寸、攀爬窗口边框）；在其 `hero` 中写入 `runSpeed`、`gravity`、`jumpSpeed` 等键可以覆盖游戏值。应用设置中的 `Audio/masterVolume`（默认 0.5）控制整体音量。
+`assets/motion-config.json` 只保留桌面相关的数值（精灵尺寸、攀爬窗口边框）；在其 `hero` 中写入 `runSpeed`、`gravity`、`jumpSpeed` 等键可以覆盖游戏值。应用设置中的 `Audio/masterVolume`（默认 0.5）控制整体音量。
 
 “手柄控制”使用 SDL2 的 GameController 接口：左摇杆移动，A 跳跃（按住跳得更高）、B 冲刺（按住疾跑）、X/Y 攻击（按住 X 蓄力），
 肩键对应格挡/缚丝，十字键对应方向攻击和纹章动作，Back 进入/离开钟居，按下左摇杆为飞针。没有连接手柄时不会影响键鼠模式。
 
 菜单中的“挑战”就是游戏里的嘲讽（Silk Specials 状态机）：只能在地面上进行，播放 “Taunt” 动画（野兽纹章有自己的版本），并按游戏的时间叠加音效——开始时同时播放 `hornet_taunt_silk`、嘲讽语音（`Taunt Hornet Voice` 的 t1–t4，野兽纹章为 `Garama_beast_01–05`）和 `hornet_taunt`，动画触发帧播放 `sword_5`，下一个触发帧播放斗篷声（`small_movement_cloak`）。`Hornet_poshanka` 只在装备沙克拉之环时才会出现，因此不再用于普通挑战。
 
-飞针（Clawline）的动画按游戏状态机绘制：准备（Harpoon Antic）和投掷（Harpoon Throw）各 3 帧、20 FPS，针在投掷开始时直接出现在前方 9.25 单位（592 点）并播放 `Harpoon Needle`/`Harpoon Thread`；冲刺 0.1 秒内针固定在原地，Hornet 冲向它；接针（Harpoon Catch）时针被收起。位移由 `crest-actions.json` 中的 `needle_throw` 程序驱动，动画帧与同一物理时钟同步。
+飞针（Clawline）的动画按游戏状态机绘制：准备（Harpoon Antic）和投掷（Harpoon Throw）各 3 帧、20 FPS，针在投掷开始时直接出现在前方 9.25 单位（592 点）并播放 `Harpoon Needle`/`Harpoon Thread`；冲刺 0.1 秒内针固定在原地，Hornet 冲向它；接针（Harpoon Catch）时针被收起。位移由 `assets/crest-actions.json` 中的 `needle_throw` 程序驱动，动画帧与同一物理时钟同步。
 
 
 ### 从游戏重新生成素材
@@ -107,7 +123,7 @@ python3 tools/build_phased_moves.py # 冲刺/二段跳/下劈/冲刺攻击/蓄�
 ```sh
 cp -cR "$HOME/Library/Application Support/Steam/steamapps/common/Hollow Knight Silksong/Hollow Knight Silksong.app/Contents/Resources/Data" game_data
 G=game_data/StreamingAssets/aa/StandaloneOSX
-python3 tools/build_harpoon.py --game-data $G
+python3 tools/build_harpoon.py --game-data $G --output assets/harpoon_dash_common.webp
 python3 tools/build_home_scene.py --data $G
 ```
 
@@ -116,8 +132,8 @@ python3 tools/build_home_scene.py --data $G
 提示，请在“系统设置 → 隐私与安全性”中允许打开。
 
 Windows 的 `icon.rc`、MinGW 构建目录和 Qt Creator 用户配置不纳入仓库；macOS
-使用资源文件中的 `icon.png` 作为运行时与菜单栏图标，使用 `icon.icns` 作为
-Finder 和 Dock 的应用包图标。替换 `icon.png` 后，运行
+使用资源文件中的 `assets/icon.png` 作为运行时与菜单栏图标，使用 `assets/icon.icns` 作为
+Finder 和 Dock 的应用包图标。替换 `assets/icon.png` 后，运行
 `sh tools/build_macos_icon.sh` 重新生成 `.icns`，再重新构建应用。
 
 运行时动画使用本机 Steam 版 Silksong 资源导出的透明 Hornet 帧，不再用静态图片
@@ -142,9 +158,9 @@ python3 tools/extract_silksong_hornet.py \
 
 ### 修改后的运行回归检查
 
-macOS arm64 编译完成后可运行 `python3 tests/run_macos_smoke.py`。检查左右飞针的先出针后位移、完整牵引距离和动作退出，以及语音资源打包和钟居三个状态的实际渲染、进出。无声卡的 offscreen 环境只检查音频资源存在，不验证扬声器播放。
+macOS arm64 在 `build/` 中编译完成后（例如运行一次 `sh tools/package_macos.sh`）可运行 `python3 tests/run_macos_smoke.py`。检查左右飞针的先出针后位移、完整牵引距离和动作退出，以及语音资源打包和钟居三个状态的实际渲染、进出。无声卡的 offscreen 环境只检查音频资源存在，不验证扬声器播放。
 
-`python3 tests/run_behavior_audit.py` 对每个纹章的每个动作（菜单与默认键位两条路径）以及自动模式、演示连招、格挡反击、攀爬屏幕边缘与蹬墙跳、钟居进出逐一运行，在 1920×1080、2 倍像素比的虚拟屏幕上每 ~10 ms 记录状态、帧、脚的位置与速度、朝向、窗口位置和实际播放的音效，并检查：动作开始与结束都回到待机、动画不早于动作程序结束（不会在别的姿势下滑行）也不会长时间定格、待机姿势不漂移、窗口始终跟随脚的位置、每个固定音效都在 `crest-actions.json` 的时间点播放。拖拽依赖真实鼠标按键状态，需在实际运行时检查。
+`python3 tests/run_behavior_audit.py` 对每个纹章的每个动作（菜单与默认键位两条路径）以及自动模式、演示连招、格挡反击、攀爬屏幕边缘与蹬墙跳、钟居进出逐一运行，在 1920×1080、2 倍像素比的虚拟屏幕上每 ~10 ms 记录状态、帧、脚的位置与速度、朝向、窗口位置和实际播放的音效，并检查：动作开始与结束都回到待机、动画不早于动作程序结束（不会在别的姿势下滑行）也不会长时间定格、待机姿势不漂移、窗口始终跟随脚的位置、每个固定音效都在 `assets/crest-actions.json` 的时间点播放。拖拽依赖真实鼠标按键状态，需在实际运行时检查。
 
 ## 发布
 

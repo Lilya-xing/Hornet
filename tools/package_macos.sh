@@ -3,7 +3,7 @@
 #
 #   sh tools/package_macos.sh
 #
-# 1. qmake + make (release)
+# 1. qmake + make (release) in build/
 # 2. copy the bundle to dist/ and run macdeployqt: Qt frameworks, the
 #    platform / image-format (WebP) / multimedia plugins and SDL2 go inside
 #    the app, so it runs on Macs without Homebrew.
@@ -17,11 +17,13 @@ ROOT=$(pwd)
 VERSION=$(sed -n 's/^VERSION *= *//p' Hornet.pro)
 JOBS=$(sysctl -n hw.ncpu)
 
-qmake6 Hornet.pro CONFIG+=release
+# Out-of-source build in build/ (objects, moc and Makefile stay out of the tree).
+mkdir -p build
+(cd build && qmake6 ../Hornet.pro CONFIG+=release)
 # qmake's Info.plist rule never refreshes an existing file: regenerate it so
 # the bundle identifier and version from Hornet.pro are used.
-rm -f Hornet.app/Contents/Info.plist
-make -j"$JOBS"
+rm -f build/Hornet.app/Contents/Info.plist
+make -C build -j"$JOBS"
 
 # Every Mach-O file in a bundle (framework binaries are not marked +x).
 machos() {
@@ -33,7 +35,7 @@ DIST="$ROOT/dist"
 APP="$DIST/Hornet.app"
 mkdir -p "$DIST"
 [ -d "$APP" ] && mv "$APP" "$DIST/Hornet.app.previous.$$" && rm -rf "$DIST/Hornet.app.previous.$$"
-cp -R Hornet.app "$APP"
+cp -R build/Hornet.app "$APP"
 
 macdeployqt6 "$APP" -always-overwrite -verbose=1 -libpath=/opt/homebrew/lib
 
