@@ -54,6 +54,7 @@ int main(int argc, char **argv)
         State *st = slot == "attack_dash" ? w.attackDashState : slot == "attack_charged" ? w.attackChargedState
                   : slot == "attack_down" ? w.attackDownState : slot == "bind_air" ? w.bindAirState
                   : slot == "bind_ground" ? w.bindGroundState : slot == "attack_up" ? w.attackUpState
+                  : slot == "needle_throw" ? w.needleThrowState
                   : slot.startsWith("special") ? w.specialState(slot.right(1).toInt() - 1) : w.attackState;
         if (!st) { printf("no state for %s\n", qPrintable(item)); continue; }
         const QRectF a = QGuiApplication::primaryScreen()->availableGeometry();
@@ -63,19 +64,25 @@ int main(int argc, char **argv)
         w.setFacingLeft(true); w.motionCore()->setFacingLeft(true);
         w.stateMachine->restartState(st);
         QList<QImage> frames;
-        for (int t = 0; t < 1100 && w.stateMachine->getCurrentState() == st; t += 45) {
+        const int stepMs = qEnvironmentVariableIntValue("HORNET_CAPTURE_STEP") > 0 ? qEnvironmentVariableIntValue("HORNET_CAPTURE_STEP") : 45;
+        const QColor bg(qEnvironmentVariable("HORNET_CAPTURE_BG", "#373c4b"));
+        for (int t = 0; t < 1100 && w.stateMachine->getCurrentState() == st; t += stepMs) {
             QLabel *label = w.findChild<QLabel *>();
             const QPixmap pm = label->pixmap();
-            QImage f(QSize(640, 560), QImage::Format_ARGB32_Premultiplied); f.fill(QColor(55, 60, 75));
-            QPainter p(&f); p.drawPixmap(QRect(QPoint((640 - pm.width() / pm.devicePixelRatio()) / 2, 0),
+            const int fw = qMax(640, int(pm.width() / pm.devicePixelRatio()));
+            QImage f(QSize(fw, 560), QImage::Format_ARGB32_Premultiplied); f.fill(bg);
+            QPainter p(&f); p.drawPixmap(QRect(QPoint((fw - pm.width() / pm.devicePixelRatio()) / 2, 0),
                                                pm.size() / pm.devicePixelRatio()), pm); p.end();
-            frames << f; waitMs(45);
+            frames << f; waitMs(stepMs);
         }
         const int cols = 8, cw = 220, ch = 200, rows = (frames.size() + cols - 1) / cols;
         QImage sheet(cols * cw, qMax(1, rows) * ch, QImage::Format_ARGB32_Premultiplied); sheet.fill(QColor(20, 20, 20));
         QPainter p(&sheet);
         for (int i = 0; i < frames.size(); ++i)
             p.drawImage(QRect((i % cols) * cw, (i / cols) * ch, cw, ch), frames[i], QRect(100, 120, 440, 400));
+        if (qEnvironmentVariableIsSet("HORNET_CAPTURE_RAW"))
+            for (int i = 0; i < frames.size(); ++i)
+                frames[i].save(out + QString("/raw_%1_%2_%3.png").arg(crest, slot).arg(i, 2, 10, QChar('0')));
         p.setPen(Qt::yellow); p.drawText(4, 14, item);
         p.end();
         sheet.save(out + "/capture_" + crest + "_" + slot + ".png");

@@ -678,6 +678,26 @@ def build(m: Moves, out: Path):
     t['tail'] = {'air': 'recovery', 'ground': 'recovery'}
     timelines['crest_reaper_dash_upper.webp'] = t
 
+    # Beast (Warrior) dash attack, Sprint FSM: Warrior Antic ("Dash Attack
+    # Antic") -> Warrior Leap ("Dash Attack Leap", vx 20 / vy 18) -> Rage Mode?
+    # -> Warrior Slash ("Dash Attack Slash" + the Attacks/Warrior/DashSlash
+    # object's effect, extra gravity) until she lands.
+    times = phase_times('beast_attack_dash')
+    s = Strip()
+    s.add('antic', *m.frames(m.clip('beast', 'Dash Attack Antic', fallback=False)))
+    s.add('leap', *m.frames(m.clip('beast', 'Dash Attack Leap', fallback=False)))
+    body = m.clip('beast', 'Dash Attack Slash', fallback=False)
+    layers = m.slash(body, m.fx_object(m.hero_object('Attacks/Warrior/DashSlash')), crest='beast')
+    w = max(CANVAS[0], layers_width(layers))
+    s2 = Strip(w)
+    for name in ('antic', 'leap'):
+        seg = s.segments[name]
+        s2.add(name, s.frames[seg['start']:seg['start'] + seg['count']], s.ms[seg['start']:seg['start'] + seg['count']])
+    s2.add('slash', [compose_frame(f, e, w) for f, e in layers], [20.0] * len(layers))
+    t = s2.save(out / 'crest_beast_attack_dash.webp')
+    t['steps'] = [['antic', times[1]], ['leap', times[2]], ['slash', 'release']]
+    timelines['crest_beast_attack_dash.webp'] = t
+
     # Wanderer dash attack, Sprint FSM: Wanderer Nml/Alt plays "Wanderer Dash
     # Attack (Alt)" -> Wanderer Attack Start (0.15 s lunge, the DashStab /
     # DashStabAlt object's DashStabEffect starts) -> Wanderer Recovery
@@ -803,7 +823,7 @@ def build(m: Moves, out: Path):
             if fx is None or body is None:
                 print(f'{crest} {outname}: no slash object / body clip')
                 continue
-            w = compose(m.slash(body, fx), f'crest_{crest}_{outname}.webp')
+            w = compose(m.slash(body, fx, crest=crest), f'crest_{crest}_{outname}.webp')
             print(f'{crest:9s} {outname:11s} body={body.name:10s} effect={fx[0].name if fx[0] else None!s:16s} '
                   f'pos=({fx[1]:.2f},{fx[2]:.2f}) scale=({fx[3]:.2f},{fx[4]:.2f}) rot={fx[5]:.0f} '
                   f'travel={fx[6]} canvas={w}')

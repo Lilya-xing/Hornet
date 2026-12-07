@@ -59,7 +59,9 @@ void WallState::tick()
         segment = want;
         segmentClock.start();
     }
-    faceWall = segment == QStringLiteral("climb") || segment.startsWith(QStringLiteral("mantle"));
+    // Every wall pose keeps the direction she climbs in (holding still on
+    // the wall must not turn her round).
+    faceWall = true;
     bool finished = false;
     const int frame = timeline->frameAt(segment, segmentClock.elapsed(), &finished);
     if (segment == QStringLiteral("mantle_land") && (finished || m->runningOnGround())) {

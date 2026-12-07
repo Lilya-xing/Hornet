@@ -8,6 +8,7 @@
 #include <QObject>
 #include <QPixmap>
 #include <QPoint>
+#include <QRect>
 #include <QSet>
 #include <QString>
 #include <QThreadPool>
@@ -60,8 +61,11 @@ signals:
 private:
     ColorGrade();
     struct Graded { QImage image; QPoint offset; };
-    QRgb colourOnly(QRgb px);
-    QImage grade(const QImage &source, const Preset &p, QPoint *offset) const;
+    QRgb colourOnly(QRgb px, bool hero = true);
+    // Objects baked into a hero GIF that are not part of her sprite (the
+    // thrown harpoon needle): no hero shader there, only the camera grade.
+    QRect objectRect(const QString &file, int frame) const;
+    QImage grade(const QImage &source, const Preset &p, QPoint *offset, const QRect &object = QRect()) const;
 
     QVector<Preset> list;
     QString defaultPreset;
@@ -76,6 +80,8 @@ private:
     QCache<QString, Graded> cache;
     QSet<QString> queued;
     QHash<QRgb, QRgb> colourMemo;       // GUI thread only
+    QHash<QRgb, QRgb> objectMemo;       // GUI thread only
+    QHash<QString, QVector<QRect>> objectRects;   // file name -> per frame
     QThreadPool pool;
 };
 

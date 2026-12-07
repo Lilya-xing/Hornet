@@ -119,6 +119,10 @@ void AttackState::phasedTick()
         // the aerial "Downspike Recovery" while falling.
         const QString tail = m->grounded() ? timeline->tailGround : timeline->tailAir;
         if (tail.isEmpty()) {
+            if (m->programRunning()) {      // hold the pose until the move lands
+                --step;
+                break;
+            }
             ticker->stop();
             widget->returnToRest();
             return;
@@ -150,10 +154,21 @@ void AttackState::phasedTick()
         m->setRooted(false);
         rootedForLanding = false;
     }
-    if (inTail && finished) {
+    if (inTail && finished && !m->programRunning()) {
         ticker->stop();
         widget->returnToRest();
     }
+}
+
+void AttackState::clockFinished()
+{
+    // A leap/lunge that lasts until landing (endOnLand) keeps its last pose
+    // until the motion is done; ending the state would cancel the move.
+    if (stateMachine->getCurrentState() == this && widget->motionCore()->programRunning()) {
+        QTimer::singleShot(16, this, [this] { clockFinished(); });
+        return;
+    }
+    State::clockFinished();
 }
 
 void AttackState::onMouseEvent(QMouseEvent *event, QPoint mousePoint,  int eventType)

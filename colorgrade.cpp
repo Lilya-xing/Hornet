@@ -1,6 +1,7 @@
 #include "colorgrade.h"
 
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -21,6 +22,19 @@ ColorGrade::ColorGrade()
     cache.setMaxCost(128 * 1024); // KiB of graded (cropped) frames
     pool.setMaxThreadCount(1);
     pool.setExpiryTimeout(-1);
+    QFile hf(QStringLiteral(":/gifs/harpoon-timeline.json"));
+    if (hf.open(QIODevice::ReadOnly)) {
+        const QJsonObject h = QJsonDocument::fromJson(hf.readAll()).object();
+        QVector<QRect> rects;
+        for (const QJsonValue &v : h.value(QStringLiteral("object_rects")).toArray()) {
+            const QJsonArray r = v.toArray();
+            rects.append(r.size() == 4 ? QRect(QPoint(r.at(0).toInt(), r.at(1).toInt()),
+                                               QPoint(r.at(2).toInt() - 1, r.at(3).toInt() - 1))
+                                       : QRect());
+        }
+        if (!rects.isEmpty())
+            objectRects.insert(h.value(QStringLiteral("file")).toString(), rects);
+    }
     QFile f(QStringLiteral(":/gifs/color-grade.json"));
     if (!f.open(QIODevice::ReadOnly))
         return;
@@ -72,27 +86,62 @@ void ColorGrade::setPreset(const QString &id)
     cache.clear();
     queued.clear();
     colourMemo.clear();
+    objectMemo.clear();
 }
 
-QRgb ColorGrade::colourOnly(QRgb px)
+QRect ColorGrade::objectRect(const QString &file, int frame) const
+{
+    const auto it = objectRects.constFind(QFileInfo(file).fileName());
+    return it == objectRects.constEnd() ? QRect() : it->value(frame);
+}
+
+namespace {
+// The needle (and the mask and outlines) are near-grey in the atlas, while
+// her cloak is a saturated red.  The scene curves warm every grey, which on
+// a bare desktop makes the silver needle read pink, so near-grey sprite
+// pixels keep the grade's brightness but lose its tint.  Returns how much a
+// raw pixel is treated that way: 1 up to HSV saturation 0.20, 0 from 0.35.
+float neutralWeight(QRgb px)
+{
+    const int mx = qMax(qRed(px), qMax(qGreen(px), qBlue(px)));
+    if (mx <= 0)
+        return 1.0f;
+    const int mn = qMin(qRed(px), qMin(qGreen(px), qBlue(px)));
+    const float t = qBound(0.0f, ((mx - mn) / float(mx) - 0.20f) / 0.15f, 1.0f);
+    return 1.0f - t * t * (3 - 2 * t);
+}
+
+void neutralise(float c[3], float w, const float lum[3])
+{
+    if (w <= 0)
+        return;
+    const float l = c[0] * lum[0] + c[1] * lum[1] + c[2] * lum[2];
+    for (int i = 0; i < 3; ++i)
+        c[i] += w * (l - c[i]);
+}
+} // namespace
+
+QRgb ColorGrade::colourOnly(QRgb px, bool hero)
 {
     // The grade without bloom: hero shader, curves, saturation.
-    const auto it = colourMemo.constFind(px);
-    if (it != colourMemo.constEnd())
+    QHash<QRgb, QRgb> &memo = hero ? colourMemo : objectMemo;
+    const auto it = memo.constFind(px);
+    if (it != memo.constEnd())
         return *it;
     const Preset &p = list[current];
     float c[3] = {qRed(px) / 255.0f * p.ambientMul[0], qGreen(px) / 255.0f * p.ambientMul[1],
                   qBlue(px) / 255.0f * p.ambientMul[2]};
     const float l = qBound(0.0f, c[0] * lum[0] + c[1] * lum[1] + c[2] * lum[2], 1.0f);
     for (int i = 0; i < 3; ++i) {
-        const float v = qBound(0.0f, c[i] + p.heroDesaturation * (l - c[i]), 1.0f);
+        const float v = qBound(0.0f, c[i] + (hero ? p.heroDesaturation : 0.0f) * (l - c[i]), 1.0f);
         c[i] = p.lut[i][qMin(255, int(v * 256.0f))];
     }
     const float l2 = c[0] * lum[0] + c[1] * lum[1] + c[2] * lum[2];
     for (int i = 0; i < 3; ++i)
         c[i] = qBound(0.0f, l2 + p.saturation * (c[i] - l2), 1.0f);
+    neutralise(c, neutralWeight(px), lum);
     const QRgb out = qRgba(int(c[0] * 255 + 0.5f), int(c[1] * 255 + 0.5f), int(c[2] * 255 + 0.5f), qAlpha(px));
-    colourMemo.insert(px, out);
+    memo.insert(px, out);
     return out;
 }
 
@@ -106,7 +155,8 @@ void ColorGrade::prepare(const QString &file)
     queued.insert(file);
     const Preset preset = list[current];
     const int gen = generation;
-    pool.start([this, file, preset, gen] {
+    const QVector<QRect> objects = objectRects.value(QFileInfo(file).fileName());
+    pool.start([this, file, preset, gen, objects] {
         QImageReader reader(file);
         for (int i = 0; reader.canRead(); ++i) {
             const QImage raw = reader.read();
@@ -121,7 +171,7 @@ void ColorGrade::prepare(const QString &file)
                     continue;
             }
             auto *g = new Graded;
-            g->image = grade(raw, preset, &g->offset);
+            g->image = grade(raw, preset, &g->offset, objects.value(i));
             QMutexLocker lock(&mutex);
             if (gen != generation) {
                 delete g;
@@ -158,11 +208,12 @@ QPixmap ColorGrade::frame(const QString &file, int frame, const QPixmap &raw)
     prepare(file);
     // Not graded yet: colours now, bloom once the worker has the frame.
     QImage img = raw.toImage().convertToFormat(QImage::Format_ARGB32);
+    const QRect object = objectRect(file, frame);
     for (int y = 0; y < img.height(); ++y) {
         QRgb *row = reinterpret_cast<QRgb *>(img.scanLine(y));
         for (int x = 0; x < img.width(); ++x)
             if (qAlpha(row[x]))
-                row[x] = colourOnly(row[x]);
+                row[x] = colourOnly(row[x], !object.contains(x, y));
     }
     return QPixmap::fromImage(img);
 }
@@ -177,7 +228,7 @@ QImage ColorGrade::grade(const QImage &source, QPoint *offset) const
     return grade(source, list[current], offset);
 }
 
-QImage ColorGrade::grade(const QImage &input, const Preset &p, QPoint *offset) const
+QImage ColorGrade::grade(const QImage &input, const Preset &p, QPoint *offset, const QRect &object) const
 {
     const QImage src = input.convertToFormat(QImage::Format_ARGB32);
     const int W = src.width(), H = src.height();
@@ -219,8 +270,9 @@ QImage ColorGrade::grade(const QImage &input, const Preset &p, QPoint *offset) c
                           qBlue(px) / 255.0f * p.ambientMul[2]};
             const float l = qBound(0.0f, c[0] * lum[0] + c[1] * lum[1] + c[2] * lum[2], 1.0f);
             float *o = &s[(y * rw + x) * 4];
+            const float d = object.contains(x + x0, y + y0) ? 0.0f : p.heroDesaturation;
             for (int i = 0; i < 3; ++i)
-                o[i] = qBound(0.0f, c[i] + p.heroDesaturation * (l - c[i]), 1.0f) * a;
+                o[i] = qBound(0.0f, c[i] + d * (l - c[i]), 1.0f) * a;
             o[3] = a;
         }
     }
@@ -308,9 +360,12 @@ QImage ColorGrade::grade(const QImage &input, const Preset &p, QPoint *offset) c
             };
             float c[3];
             float a = v[3];
+            const float w = a > 0 ? neutralWeight(reinterpret_cast<const QRgb *>(
+                                        src.constScanLine(y + y0))[x + x0]) : 0.0f;
             if (a >= 1.0f) {
                 const float in[3] = {v[0] + bl[0], v[1] + bl[1], v[2] + bl[2]};
                 curves(in, c);
+                neutralise(c, w, lum);
                 a = 1.0f;
             } else {
                 // Anti-aliased edge (or empty) texel: the sprite's own colour
@@ -324,6 +379,7 @@ QImage ColorGrade::grade(const QImage &input, const Preset &p, QPoint *offset) c
                 if (a > 0) {
                     const float in[3] = {v[0] / a + bl[0], v[1] / a + bl[1], v[2] / a + bl[2]};
                     curves(in, c);
+                    neutralise(c, w, lum);
                     for (int i = 0; i < 3; ++i)
                         c[i] = c[i] * a + glow[i] * (1 - a);
                 } else {

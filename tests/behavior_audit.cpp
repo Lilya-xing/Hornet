@@ -179,6 +179,23 @@ static void analyse(Widget &w, Run &r, State *expected, bool expectGroundEnd = t
     if (progEnd > lastSeen + 40)
         issue(QString("motion program runs %1 ms after the animation ended (sliding in another pose)")
                   .arg(progEnd - lastSeen));
+    // 3b. a move that lasts until landing (endOnLand, no release) must not
+    //     end while Hornet is still in the air: that cancels its motion.
+    bool untilLand = false, hasRelease = false;
+    for (const QJsonValue &v : gActions.value(action).toObject().value("program").toArray()) {
+        if (v.toObject().value("endOnLand").toBool()) untilLand = true;
+        if (v.toObject().value("release").toBool()) hasRelease = true;
+    }
+    if (untilLand && !hasRelease) {
+        const Sample *lastIn = nullptr, *after = nullptr;
+        for (const Sample &s : r.s) {
+            if (s.state == r.expect) { lastIn = &s; after = nullptr; }
+            else if (lastIn && !after) after = &s;
+        }
+        // Ended between two samples: fine if the very next sample is landed.
+        if (lastIn && !lastIn->ground && lastIn->program && !(after && after->ground))
+            issue(QString("move ended in mid-air at %1 ms while its leap was still running (motion cancelled)").arg(lastIn->t));
+    }
     // 4. animation advances
     if (expected && expected->getMovie()) {
         QSet<int> frames; for (const Sample &s : r.s) if (s.state == r.expect) frames.insert(s.frame);
@@ -194,6 +211,8 @@ static void analyse(Widget &w, Run &r, State *expected, bool expectGroundEnd = t
         const PhasedTimeline *tl = PhasedTimeline::find(expected->getMovie()->fileName());
         bool relative = false;
         if (tl) for (const auto &st : tl->steps) if (st.relative) relative = true;
+        bool landTimed = untilLand && !hasRelease;
+        if (tl) for (const auto &st : tl->steps) if (st.untilRelease && landTimed) relative = true;
         if (tl && !tl->steps.isEmpty() && relative) {
             // Phases timed from a landing (Shaman air bind): length depends on the fall.
         } else if (tl && !tl->steps.isEmpty()) {

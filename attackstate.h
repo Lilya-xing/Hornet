@@ -29,6 +29,7 @@ protected slots:
     void onMouseEvent(QMouseEvent*event,QPoint mousePoint,int eventType)override;
 private:
     void phasedTick();
+    void clockFinished() override;
     void beginSegment(const QString &segment, double atMs);
     qint64 startedAt = 0;
     const PhasedTimeline *timeline = nullptr;

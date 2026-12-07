@@ -35,8 +35,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_crest_sets import DATA, ROOT, ORIGIN, Renderer, alpha_gif, find_clip
 
 PPU = 64
-CANVAS = (1280, 560)          # wide canvas: the needle lands 9.25 u ahead
-SPRITE_OFFSET = (320, 0)      # the 640x560 pivot canvas, centred
+CANVAS = (1920, 560)          # work canvas; cropped (centred) to fit the needle
+SPRITE_OFFSET = (640, 0)      # the 640x560 pivot canvas, centred
 NEEDLE_OFFSET = (-9.25, -0.5) # "Air Needle L": Translate x -9.25, y -0.5 (self space)
 THREAD_LOCAL = (6.313, -0.033)
 THREAD_SCALE = (-1.65, -0.79)
@@ -97,7 +97,7 @@ def main():
         return steps * DASH_SPEED * FIXED * PPU
 
     hero = (SPRITE_OFFSET[0] + ORIGIN[0], SPRITE_OFFSET[1] + ORIGIN[1])
-    frames, delays = [], []
+    frames, delays, objects = [], [], []
     for t in range(0, end, 10):
         canvas = Image.new('RGBA', CANVAS)
         if t < antic_ms:
@@ -115,16 +115,40 @@ def main():
             th_pivot = (n_pivot[0] + THREAD_LOCAL[0] * PPU, n_pivot[1] - THREAD_LOCAL[1] * PPU)
             place(canvas, r.light_layer(at(thread, since)), th_pivot, THREAD_SCALE)
             place(canvas, at(needle, since), n_pivot)
+            # Where the needle object is: the pet grades it without the
+            # hero shader (it is its own GameObject, not Hornet's sprite).
+            alone = Image.new('RGBA', CANVAS)
+            place(alone, at(needle, since), n_pivot)
+            nb, bb = alone.getbbox(), body.getbbox()
+            if nb and bb:
+                body_left = bb[0] + SPRITE_OFFSET[0]
+                nb = (nb[0], nb[1], min(nb[2], body_left), nb[3])
+            objects.append(list(nb) if nb and nb[2] > nb[0] else None)
+        else:
+            objects.append(None)
         canvas.alpha_composite(body, SPRITE_OFFSET)
         frames.append(canvas)
         delays.append(10)
     for f in idle.frames[:2]:
         canvas = Image.new('RGBA', CANVAS)
         canvas.alpha_composite(r.sprite(f), SPRITE_OFFSET)
+        objects.append(None)
         frames.append(canvas)
         delays.append(max(20, int(1000 / idle.fps / 10 + .5) * 10))
+    # Crop symmetrically around Hornet to the widest frame (the needle's
+    # point, 9.25 u ahead plus its length, must not be cut by the edge).
+    centre = CANVAS[0] // 2
+    reach = 320
+    for f in frames:
+        b = f.getbbox()
+        if b:
+            reach = max(reach, centre - b[0] + 8, b[2] - centre + 8)
+    width = int(-(-reach // 16)) * 32
+    left = centre - width // 2
+    frames = [f.crop((left, 0, left + width, CANVAS[1])) for f in frames]
+    objects = [[max(0, o[0] - left), o[1], min(width, o[2] - left), o[3]] if o else None for o in objects]
     args.output = alpha_gif(args.output, frames, delays)
-    report = dict(file=args.output.name, canvas=CANVAS,
+    report = dict(file=args.output.name, canvas=[width, CANVAS[1]],
                   needle_distance_px=round(-NEEDLE_OFFSET[0] * PPU),
                   distance_px=round(DASH_SPEED * DASH_TIME * PPU),
                   pull_delay_s=dash_start / 1000, pull_time_s=DASH_TIME,
@@ -136,9 +160,9 @@ def main():
     for d in delays:
         elapsed += max(10, int(round(d)))
         frame_ends.append(elapsed)
-    report.update(frame_end_ms=frame_ends)
+    report.update(frame_end_ms=frame_ends, object_rects=objects)
     args.output.with_name('harpoon-timeline.json').write_text(json.dumps(report, indent=1) + '\n')
-    print(json.dumps({k: v for k, v in report.items() if k != 'frame_end_ms'}, indent=1))
+    print(json.dumps({k: v for k, v in report.items() if k not in ('frame_end_ms', 'object_rects')}, indent=1))
 
 
 if __name__ == '__main__':
