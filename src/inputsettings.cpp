@@ -84,7 +84,7 @@ QString InputSettings::name(Action action)
         QStringLiteral("向上（配合攻击键）"), QStringLiteral("向下（配合攻击键）"), QStringLiteral("格挡姿态"),
         QStringLiteral("缚丝"), QStringLiteral("纹章动作 1"), QStringLiteral("纹章动作 2"),
         QStringLiteral("纹章动作 3"), QStringLiteral("飞针牵引冲刺（通用）"),
-        QStringLiteral("进入 / 离开钟居")
+        QStringLiteral("进入 / 离开钟居"), QStringLiteral("挑战（嘲讽）")
     };
     return action >= 0 && action < ActionCount ? names[int(action)] : QString();
 }
@@ -101,16 +101,17 @@ int InputSettings::presetKey(Preset preset, Action action)
         Qt::Key_A, Qt::Key_D, Qt::Key_Space, Qt::Key_Shift,
         Qt::Key_J, Qt::Key_K, Qt::Key_W, Qt::Key_S,
         Qt::Key_L, Qt::Key_E, Qt::Key_1, Qt::Key_2, Qt::Key_3, Qt::Key_R,
-        Qt::Key_H
+        Qt::Key_H, Qt::Key_T
     };
     // SilksongPreset: the game's default keyboard layout -- arrows to move
-    // and aim, Z jump, X attack, C dash/sprint, A bind, S harpoon, F tool.
+    // and aim, Z jump, X attack, C dash/sprint, A bind, S harpoon, F tool,
+    // V taunt (InputHandler.MapDefaultKeyboardLayout).
     // Actions the game has no key for get nearby free keys.
     static const int silksong[] = {
         Qt::Key_Left, Qt::Key_Right, Qt::Key_Z, Qt::Key_C,
         Qt::Key_X, 0, Qt::Key_Up, Qt::Key_Down,
         Qt::Key_D, Qt::Key_A, Qt::Key_F, Qt::Key_G, Qt::Key_R, Qt::Key_S,
-        Qt::Key_H
+        Qt::Key_H, Qt::Key_V
     };
     static_assert(sizeof(pet) / sizeof(pet[0]) == ActionCount, "pet preset size");
     static_assert(sizeof(silksong) / sizeof(silksong[0]) == ActionCount, "silksong preset size");
@@ -145,7 +146,7 @@ KeyBindingDialog::KeyBindingDialog(InputSettings *settings, QWidget *parent)
     auto *hint = new QLabel(QStringLiteral(
         "键盘与鼠标可同时绑定同一动作。操作与游戏一致：连按攻击会交替两种斩击；按住攻击约 0.85 秒后松开为蓄力斩；"
         "冲刺或疾跑中攻击为冲刺攻击；空中按住下再攻击为下劈；冲刺后继续按住冲刺键为疾跑；跳跃键按得越久跳得越高；"
-        "贴墙时按跳跃为蹬墙跳，按住朝墙方向或上可攀爬窗口边框。站在钟居门口按上或“进入/离开钟居”键可进出钟居。"
+        "贴墙时按跳跃为蹬墙跳，按住朝墙方向或上可攀爬窗口边框。站在钟居门口按上或“进入/离开钟居”键可进出钟居。挑战（嘲讽）只能在地面上进行。"
         "Esc 固定退出控制，不能绑定。鼠标右键绑定后，先按 Esc 再打开菜单。"), this);
     hint->setWordWrap(true);
     layout->addWidget(hint);

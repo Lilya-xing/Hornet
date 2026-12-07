@@ -606,6 +606,9 @@ void Widget::triggerInput(InputSettings::Action action)
     case InputSettings::Interact:
         goHome();
         break;
+    case InputSettings::Taunt:
+        triggerChallenge();
+        break;
     default:
         break;
     }

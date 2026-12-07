@@ -27,6 +27,7 @@ public:
         Special3,
         NeedleThrow,
         Interact,
+        Taunt,          // appended: saved bindings are stored by index
         ActionCount
     };
 

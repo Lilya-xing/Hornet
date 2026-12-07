@@ -414,6 +414,8 @@ int main(int argc, char **argv)
         if (w.bindGroundState) keyRun("E bind", w.bindGroundState->getName(), tapAt(0, Qt::Key_E));
         keyRun("L parry", w.defenceGroundState->getName(), tapAt(0, Qt::Key_L));
         keyRun("R needle", w.needleThrowState->getName(), tapAt(0, Qt::Key_R));
+        if (State *taunt = c == 3 ? w.beastTauntState : w.tauntState)
+            keyRun("T taunt", taunt->getName(), tapAt(0, Qt::Key_T));
         for (int i = 0; i < 3; ++i)
             if (w.specialState(i))
                 keyRun(QString("%1 special").arg(i + 1), w.specialState(i)->getName(), tapAt(0, Qt::Key_1 + i));
