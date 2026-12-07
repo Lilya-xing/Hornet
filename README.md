@@ -1,14 +1,15 @@
 # Hornet
 
-住在 macOS 桌面上的《空洞骑士：丝之歌》Hornet。她会在屏幕底部和其他窗口上走动、跳跃、攀爬，可以用键盘、鼠标或手柄操控，动作、音效和手感都还原自游戏。
+住在桌面上的《空洞骑士：丝之歌》Hornet，支持 macOS 和 Windows。她会在屏幕底部和其他窗口上走动、跳跃、攀爬，可以用键盘、鼠标或手柄操控，动作、音效和手感都还原自游戏。
 
 本项目是非官方的粉丝作品，与 Team Cherry 无关。Hornet 的贴图、动画、音效和游戏数据都取自《空洞骑士：丝之歌》，版权归 Team Cherry 所有，仅供个人、非商业用途。
 
 ## 安装
 
-从 [Releases](https://github.com/Lilya-xing/Hornet/releases) 下载 `Hornet-<版本>.dmg`，把 Hornet 拖进“应用程序”。
+从 [Releases](https://github.com/Lilya-xing/Hornet/releases) 下载对应系统的版本：
 
-第一次打开时 macOS 可能提示无法验证开发者：在 Finder 中右键 Hornet 选择“打开”，或在“系统设置 → 隐私与安全性”中允许。
+- **macOS**（macOS 12 及以上，含 macOS 26；Apple 芯片与 Intel 通用）：下载 `Hornet-<版本>.dmg`，把 Hornet 拖进“应用程序”。第一次打开时 macOS 可能提示无法验证开发者：在 Finder 中右键 Hornet 选择“打开”，或在“系统设置 → 隐私与安全性”中允许。
+- **Windows**（Windows 10 / 11，64 位）：下载 `Hornet-<版本>-windows-x64.zip`，解压后运行 `Hornet\Hornet.exe`。第一次运行时如果出现 SmartScreen 提示，点“更多信息 → 仍要运行”。如果提示缺少 VCRUNTIME140.dll 等文件，先运行同一文件夹中的 `vc_redist.x64.exe`。
 
 ## 功能
 
@@ -26,7 +27,7 @@
 - 可以用鼠标拖拽她，松手后她会落到附近的平台或抓住窗口边缘。
 - 行动模式：手动、安静陪伴、漫游、活跃连招。
 - 钟居：Hornet 会走回自己的钟居，在床上休息；点击她会坐起来。钟居可以安放在桌面上任意位置。
-- 可以选择显示在其他窗口上方；菜单栏图标可以找回走丢的 Hornet 或退出。
+- 可以选择显示在其他窗口上方；菜单栏（Windows 为任务栏通知区域）图标可以找回走丢的 Hornet 或退出。
 
 ### 操控
 
@@ -53,7 +54,7 @@
 
 ## 从源码构建
 
-需要 macOS（Apple Silicon）和 Homebrew：
+macOS（Homebrew）：
 
 ```sh
 brew install qt sdl2
@@ -61,3 +62,5 @@ mkdir -p build && cd build
 qmake6 ../Hornet.pro && make -j"$(sysctl -n hw.ncpu)"
 open Hornet.app
 ```
+
+Windows：安装 Qt 6（MSVC 版本，勾选 Qt Image Formats 和 Qt Multimedia）与 Visual Studio 生成工具，在 Developer PowerShell 中运行 `pwsh tools/package_windows.ps1`。
